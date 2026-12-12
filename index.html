@@ -29,7 +29,6 @@
   #status { color:var(--muted); margin:0 0 16px; }
   #grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px; }
   article { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; display:flex; flex-direction:column; }
-  .thumb { aspect-ratio:16/9; width:100%; border:0; background:#000; display:block; }
   .play { aspect-ratio:16/9; width:100%; border:0; padding:0; cursor:pointer; background:#000 center/cover no-repeat; position:relative; }
   .play span { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:2.6rem; background:rgba(0,0,0,.28); }
   .body { padding:12px 14px 14px; }
@@ -63,13 +62,32 @@
 <script>
 const grid = document.getElementById("grid");
 const statusEl = document.getElementById("status");
+const playerEl = document.getElementById("player");
 
-function buildUrl(term) {
-  let q = "mediatype:movies AND (subject:anime OR subject:animation) AND licenseurl:(http\\://creativecommons.org* OR https\\://creativecommons.org*)";
-  if (term) q += " AND (" + term.replace(/[^\w\s-]/g, " ").trim() + ")";
-  const p = new URLSearchParams({ q, rows: "24", page: "1", output: "json", "sort[]": "downloads desc" });
+const BASE = "mediatype:movies AND (subject:anime OR subject:animation)";
+const QUERIES = [
+  BASE + " AND licenseurl:*creativecommons*",
+  "mediatype:movies AND licenseurl:*creativecommons* AND (animation OR anime OR cartoon)",
+  BASE
+];
+
+function firstLicense(d) {
+  return Array.isArray(d.licenseurl) ? d.licenseurl[0] : d.licenseurl;
+}
+
+async function search(q, term) {
+  const clean = term.replace(/[^\w\s-]/g, " ").trim();
+  if (clean) q += " AND (" + clean + ")";
+  const p = new URLSearchParams({ q, rows: "200", page: "1", output: "json" });
   ["identifier", "title", "creator", "licenseurl"].forEach(f => p.append("fl[]", f));
-  return "https://archive.org/advancedsearch.php?" + p.toString();
+  p.append("sort[]", "downloads desc");
+  const res = await fetch("https://archive.org/advancedsearch.php?" + p.toString());
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (!data.response) return [];
+  return data.response.docs
+    .filter(d => { const l = firstLicense(d); return l && l.includes("creativecommons.org"); })
+    .slice(0, 24);
 }
 
 function licenseName(url) {
@@ -78,8 +96,6 @@ function licenseName(url) {
   const m = url.match(/licenses\/([a-z-]+)\/([\d.]+)/);
   return m ? "CC " + m[1].toUpperCase() + " " + m[2] : "Creative Commons";
 }
-
-const playerEl = document.getElementById("player");
 
 function setPlayer(item) {
   const id = item.identifier;
@@ -99,7 +115,7 @@ function setPlayer(item) {
 function card(item) {
   const id = item.identifier;
   const creator = Array.isArray(item.creator) ? item.creator.join(", ") : (item.creator || "Unknown creator");
-  const lic = Array.isArray(item.licenseurl) ? item.licenseurl[0] : item.licenseurl;
+  const lic = firstLicense(item);
 
   const el = document.createElement("article");
 
@@ -140,21 +156,25 @@ function card(item) {
 async function load(term) {
   grid.innerHTML = "";
   statusEl.textContent = "Loading videos…";
-  try {
-    const res = await fetch(buildUrl(term));
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const docs = data.response.docs;
-    if (!docs.length) {
-      statusEl.textContent = "No videos found. Try a different word.";
-      return;
+  let docs = [];
+  let lastErr = null;
+  for (const q of QUERIES) {
+    try {
+      docs = await search(q, term);
+      if (docs.length) break;
+    } catch (err) {
+      lastErr = err;
     }
-    statusEl.textContent = docs.length + " videos with a Creative Commons or public domain license.";
-    docs.forEach(d => grid.append(card(d)));
-    if (term) setPlayer(docs[0]); else playerEl.replaceChildren();
-  } catch (err) {
-    statusEl.textContent = "Could not load videos (" + err.message + "). Open this file in Chrome or Firefox, not inside another app.";
   }
+  if (!docs.length) {
+    statusEl.textContent = lastErr
+      ? "Could not load videos (" + lastErr.message + "). Check your connection and try again."
+      : "No videos found. Try a different word.";
+    return;
+  }
+  statusEl.textContent = docs.length + " videos with a Creative Commons or public domain license.";
+  docs.forEach(d => grid.append(card(d)));
+  if (term) setPlayer(docs[0]); else playerEl.replaceChildren();
 }
 
 document.getElementById("search").addEventListener("submit", e => {
