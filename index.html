@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free anime shorts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#eef0f4; --ink:#1b2233; --muted:#5a6479; --card:#ffffff; --line:#d5d9e2; --accent:#2f5bea; --tag:#f2b94b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161a26; --ink:#e8ebf3; --muted:#9aa3b8; --card:#1f2433; --line:#2d3448; --accent:#7f9bff; --tag:#f2b94b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New", system-ui, sans-serif; line-height:1.5; }
+  header { padding:48px 20px 24px; max-width:1100px; margin:0 auto; }
+  h1 { font-size:clamp(2.2rem, 7vw, 4rem); font-weight:900; margin:0 0 8px; letter-spacing:-0.02em; }
+  header p { margin:0; color:var(--muted); max-width:60ch; }
+  form { display:flex; gap:8px; max-width:1100px; margin:0 auto; padding:0 20px 24px; }
+  input { flex:1; padding:12px 14px; font:inherit; border:2px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  button { padding:12px 20px; font:inherit; font-weight:700; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+  @media (prefers-color-scheme: dark) { button { color:#10131c; } }
+  main { max-width:1100px; margin:0 auto; padding:0 20px 64px; }
+  #player { margin:0 0 28px; }
+  #player:empty { display:none; }
+  #player iframe { width:100%; aspect-ratio:16/9; border:0; background:#000; border-radius:8px; display:block; }
+  #player h2 { font-size:1.3rem; margin:12px 0 2px; }
+  #status { color:var(--muted); margin:0 0 16px; }
+  #grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px; }
+  article { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; display:flex; flex-direction:column; }
+  .thumb { aspect-ratio:16/9; width:100%; border:0; background:#000; display:block; }
+  .play { aspect-ratio:16/9; width:100%; border:0; padding:0; cursor:pointer; background:#000 center/cover no-repeat; position:relative; }
+  .play span { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:2.6rem; background:rgba(0,0,0,.28); }
+  .body { padding:12px 14px 14px; }
+  h2 { font-size:1rem; margin:0 0 4px; line-height:1.3; }
+  .by { margin:0 0 10px; color:var(--muted); font-size:.9rem; }
+  .lic { display:inline-block; padding:2px 8px; border-radius:4px; background:var(--tag); color:#2a2000; font-size:.8rem; font-weight:700; text-decoration:none; }
+  footer { max-width:1100px; margin:0 auto; padding:0 20px 48px; color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Free anime shorts</h1>
+  <p>Public domain and Creative Commons animation from the Internet Archive. Every video shows its creator and license.</p>
+</header>
+
+<form id="search">
+  <input id="q" type="search" placeholder="Search titles, for example robot or samurai" aria-label="Search videos">
+  <button type="submit">Search</button>
+</form>
+
+<main>
+  <section id="player" aria-live="polite"></section>
+  <p id="status" role="status">Loading videos…</p>
+  <div id="grid"></div>
+</main>
+
+<footer>
+  Videos play from archive.org. Before you publish, open each video page and confirm its license, because anyone can upload to the Internet Archive.
+</footer>
+
+<script>
+const grid = document.getElementById("grid");
+const statusEl = document.getElementById("status");
+
+function buildUrl(term) {
+  let q = "mediatype:movies AND (subject:anime OR subject:animation) AND licenseurl:(http\\://creativecommons.org* OR https\\://creativecommons.org*)";
+  if (term) q += " AND (" + term.replace(/[^\w\s-]/g, " ").trim() + ")";
+  const p = new URLSearchParams({ q, rows: "24", page: "1", output: "json", "sort[]": "downloads desc" });
+  ["identifier", "title", "creator", "licenseurl"].forEach(f => p.append("fl[]", f));
+  return "https://archive.org/advancedsearch.php?" + p.toString();
+}
+
+function licenseName(url) {
+  if (url.includes("publicdomain/mark")) return "Public domain";
+  if (url.includes("publicdomain/zero")) return "CC0";
+  const m = url.match(/licenses\/([a-z-]+)\/([\d.]+)/);
+  return m ? "CC " + m[1].toUpperCase() + " " + m[2] : "Creative Commons";
+}
+
+const playerEl = document.getElementById("player");
+
+function setPlayer(item) {
+  const id = item.identifier;
+  const f = document.createElement("iframe");
+  f.src = "https://archive.org/embed/" + encodeURIComponent(id);
+  f.allowFullscreen = true;
+  f.title = item.title || id;
+  const h = document.createElement("h2");
+  h.textContent = item.title || id;
+  const by = document.createElement("p");
+  by.className = "by";
+  const creator = Array.isArray(item.creator) ? item.creator.join(", ") : (item.creator || "Unknown creator");
+  by.textContent = "By " + creator;
+  playerEl.replaceChildren(f, h, by);
+}
+
+function card(item) {
+  const id = item.identifier;
+  const creator = Array.isArray(item.creator) ? item.creator.join(", ") : (item.creator || "Unknown creator");
+  const lic = Array.isArray(item.licenseurl) ? item.licenseurl[0] : item.licenseurl;
+
+  const el = document.createElement("article");
+
+  const play = document.createElement("button");
+  play.className = "play";
+  play.type = "button";
+  play.setAttribute("aria-label", "Play " + item.title);
+  play.style.backgroundImage = "url(https://archive.org/services/img/" + encodeURIComponent(id) + ")";
+  play.innerHTML = "<span>&#9654;</span>";
+  play.addEventListener("click", () => {
+    setPlayer(item);
+    playerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  const body = document.createElement("div");
+  body.className = "body";
+  const h = document.createElement("h2");
+  h.textContent = item.title || id;
+  const by = document.createElement("p");
+  by.className = "by";
+  by.textContent = "By " + creator;
+  body.append(h, by);
+
+  if (lic && /^https?:\/\//.test(lic)) {
+    const a = document.createElement("a");
+    a.className = "lic";
+    a.href = lic;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = licenseName(lic);
+    body.append(a);
+  }
+
+  el.append(play, body);
+  return el;
+}
+
+async function load(term) {
+  grid.innerHTML = "";
+  statusEl.textContent = "Loading videos…";
+  try {
+    const res = await fetch(buildUrl(term));
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const docs = data.response.docs;
+    if (!docs.length) {
+      statusEl.textContent = "No videos found. Try a different word.";
+      return;
+    }
+    statusEl.textContent = docs.length + " videos with a Creative Commons or public domain license.";
+    docs.forEach(d => grid.append(card(d)));
+    if (term) setPlayer(docs[0]); else playerEl.replaceChildren();
+  } catch (err) {
+    statusEl.textContent = "Could not load videos (" + err.message + "). Open this file in Chrome or Firefox, not inside another app.";
+  }
+}
+
+document.getElementById("search").addEventListener("submit", e => {
+  e.preventDefault();
+  load(document.getElementById("q").value);
+});
+load("");
+</script>
+</body>
+</html>
