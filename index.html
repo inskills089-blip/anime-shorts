@@ -3,185 +3,245 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free anime shorts</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<title>AnimeHub - Discover anime</title>
 <style>
-  :root { --bg:#eef0f4; --ink:#1b2233; --muted:#5a6479; --card:#ffffff; --line:#d5d9e2; --accent:#2f5bea; --tag:#f2b94b; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#161a26; --ink:#e8ebf3; --muted:#9aa3b8; --card:#1f2433; --line:#2d3448; --accent:#7f9bff; --tag:#f2b94b; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New", system-ui, sans-serif; line-height:1.5; }
-  header { padding:48px 20px 24px; max-width:1100px; margin:0 auto; }
-  h1 { font-size:clamp(2.2rem, 7vw, 4rem); font-weight:900; margin:0 0 8px; letter-spacing:-0.02em; }
-  header p { margin:0; color:var(--muted); max-width:60ch; }
-  form { display:flex; gap:8px; max-width:1100px; margin:0 auto; padding:0 20px 24px; }
-  input { flex:1; padding:12px 14px; font:inherit; border:2px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
-  input:focus-visible, button:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-  button { padding:12px 20px; font:inherit; font-weight:700; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
-  @media (prefers-color-scheme: dark) { button { color:#10131c; } }
-  main { max-width:1100px; margin:0 auto; padding:0 20px 64px; }
-  #player { margin:0 0 28px; }
-  #player:empty { display:none; }
-  #player iframe { width:100%; aspect-ratio:16/9; border:0; background:#000; border-radius:8px; display:block; }
-  #player h2 { font-size:1.3rem; margin:12px 0 2px; }
-  #status { color:var(--muted); margin:0 0 16px; }
-  #grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px; }
-  article { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; display:flex; flex-direction:column; }
-  .play { aspect-ratio:16/9; width:100%; border:0; padding:0; cursor:pointer; background:#000 center/cover no-repeat; position:relative; }
-  .play span { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:2.6rem; background:rgba(0,0,0,.28); }
-  .body { padding:12px 14px 14px; }
-  h2 { font-size:1rem; margin:0 0 4px; line-height:1.3; }
-  .by { margin:0 0 10px; color:var(--muted); font-size:.9rem; }
-  .lic { display:inline-block; padding:2px 8px; border-radius:4px; background:var(--tag); color:#2a2000; font-size:.8rem; font-weight:700; text-decoration:none; }
-  footer { max-width:1100px; margin:0 auto; padding:0 20px 48px; color:var(--muted); font-size:.9rem; }
+  :root { --bg:#0e0f1a; --card:#171828; --line:#262842; --ink:#eceef8; --muted:#9aa0bd; --accent:#8b7cff; --gold:#f5b942; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui, "Segoe UI", Roboto, sans-serif; line-height:1.5; }
+  a { color:inherit; }
+  button { font:inherit; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .wrap { max-width:1200px; margin:0 auto; padding:0 16px; }
+  header { position:sticky; top:0; z-index:5; background:rgba(14,15,26,.95); border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; gap:12px; padding:12px 0; flex-wrap:wrap; }
+  .logo { font-size:1.4rem; font-weight:800; letter-spacing:-.02em; }
+  .logo b { color:var(--accent); }
+  #q { flex:1; min-width:180px; padding:11px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:0 0 12px; scrollbar-width:none; }
+  .chip { flex:none; padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); }
+  .chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#0e0f1a; font-weight:700; }
+  h1 { font-size:1.15rem; margin:22px 0 14px; }
+  #grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:16px; }
+  .card { position:relative; padding:0; border:0; background:none; color:inherit; text-align:left; }
+  .card img { width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:8px; background:var(--card); display:block; }
+  .card:hover img { filter:brightness(1.12); }
+  .score { position:absolute; top:8px; left:8px; background:var(--gold); color:#2a2000; font-weight:800; font-size:.8rem; padding:2px 7px; border-radius:5px; }
+  .card h2 { font-size:.92rem; margin:8px 0 0; line-height:1.3; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .card small { color:var(--muted); }
+  #status { color:var(--muted); }
+  #more { display:block; margin:28px auto 56px; padding:12px 28px; border-radius:8px; border:1px solid var(--accent); background:none; color:var(--ink); font-weight:700; }
+  #more[hidden] { display:none; }
+  dialog { width:min(780px, 94vw); max-height:92vh; padding:0; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); overflow:auto; }
+  dialog::backdrop { background:rgba(0,0,0,.7); }
+  .hero { aspect-ratio:16/9; background:#000 center/cover no-repeat; position:relative; }
+  .hero iframe { width:100%; height:100%; border:0; display:block; }
+  .x { position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:50%; border:0; background:rgba(0,0,0,.7); color:#fff; font-size:1.2rem; z-index:2; }
+  .trailer { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:12px 22px; border:0; border-radius:999px; background:var(--accent); color:#0e0f1a; font-weight:800; }
+  .info { padding:18px 20px 24px; }
+  .info h2 { font-size:1.5rem; margin:0 0 4px; }
+  .meta { color:var(--muted); font-size:.9rem; margin:0 0 12px; }
+  .desc { color:#cfd3ea; margin:0 0 18px; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 18px; }
+  .tags span { font-size:.8rem; padding:3px 10px; border-radius:999px; background:var(--line); }
+  .info h3 { font-size:1rem; margin:0 0 10px; }
+  .watch { display:flex; gap:10px; flex-wrap:wrap; }
+  .watch a { padding:10px 16px; border-radius:8px; background:var(--accent); color:#0e0f1a; font-weight:700; text-decoration:none; }
+  .note { color:var(--muted); font-size:.9rem; }
+  footer { border-top:1px solid var(--line); padding:20px 0 36px; color:var(--muted); font-size:.85rem; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Free anime shorts</h1>
-  <p>Public domain and Creative Commons animation from the Internet Archive. Every video shows its creator and license.</p>
+  <div class="wrap">
+    <div class="bar">
+      <div class="logo">Anime<b>Hub</b></div>
+      <input id="q" type="search" placeholder="Search anime, for example Naruto" aria-label="Search anime">
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
 </header>
 
-<form id="search">
-  <input id="q" type="search" placeholder="Search titles, for example robot or samurai" aria-label="Search videos">
-  <button type="submit">Search</button>
-</form>
-
-<main>
-  <section id="player" aria-live="polite"></section>
-  <p id="status" role="status">Loading videos…</p>
+<main class="wrap">
+  <h1 id="title">Trending now</h1>
+  <p id="status" role="status"></p>
   <div id="grid"></div>
+  <button id="more" hidden>Load more</button>
 </main>
 
 <footer>
-  Videos play from archive.org. Before you publish, open each video page and confirm its license, because anyone can upload to the Internet Archive.
+  <div class="wrap">Anime data and images from AniList. Full episodes play on the official platforms linked on each page. Trailers play here.</div>
 </footer>
 
+<dialog id="dlg" aria-label="Anime details"></dialog>
+
 <script>
-const grid = document.getElementById("grid");
-const statusEl = document.getElementById("status");
-const playerEl = document.getElementById("player");
-
-const BASE = "mediatype:movies AND (subject:anime OR subject:animation)";
-const QUERIES = [
-  BASE + " AND licenseurl:*creativecommons*",
-  "mediatype:movies AND licenseurl:*creativecommons* AND (animation OR anime OR cartoon)",
-  BASE
-];
-
-function firstLicense(d) {
-  return Array.isArray(d.licenseurl) ? d.licenseurl[0] : d.licenseurl;
-}
-
-async function search(q, term) {
-  const clean = term.replace(/[^\w\s-]/g, " ").trim();
-  if (clean) q += " AND (" + clean + ")";
-  const p = new URLSearchParams({ q, rows: "200", page: "1", output: "json" });
-  ["identifier", "title", "creator", "licenseurl"].forEach(f => p.append("fl[]", f));
-  p.append("sort[]", "downloads desc");
-  const res = await fetch("https://archive.org/advancedsearch.php?" + p.toString());
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const data = await res.json();
-  if (!data.response) return [];
-  return data.response.docs
-    .filter(d => { const l = firstLicense(d); return l && l.includes("creativecommons.org"); })
-    .slice(0, 24);
-}
-
-function licenseName(url) {
-  if (url.includes("publicdomain/mark")) return "Public domain";
-  if (url.includes("publicdomain/zero")) return "CC0";
-  const m = url.match(/licenses\/([a-z-]+)\/([\d.]+)/);
-  return m ? "CC " + m[1].toUpperCase() + " " + m[2] : "Creative Commons";
-}
-
-function setPlayer(item) {
-  const id = item.identifier;
-  const f = document.createElement("iframe");
-  f.src = "https://archive.org/embed/" + encodeURIComponent(id);
-  f.allowFullscreen = true;
-  f.title = item.title || id;
-  const h = document.createElement("h2");
-  h.textContent = item.title || id;
-  const by = document.createElement("p");
-  by.className = "by";
-  const creator = Array.isArray(item.creator) ? item.creator.join(", ") : (item.creator || "Unknown creator");
-  by.textContent = "By " + creator;
-  playerEl.replaceChildren(f, h, by);
-}
-
-function card(item) {
-  const id = item.identifier;
-  const creator = Array.isArray(item.creator) ? item.creator.join(", ") : (item.creator || "Unknown creator");
-  const lic = firstLicense(item);
-
-  const el = document.createElement("article");
-
-  const play = document.createElement("button");
-  play.className = "play";
-  play.type = "button";
-  play.setAttribute("aria-label", "Play " + item.title);
-  play.style.backgroundImage = "url(https://archive.org/services/img/" + encodeURIComponent(id) + ")";
-  play.innerHTML = "<span>&#9654;</span>";
-  play.addEventListener("click", () => {
-    setPlayer(item);
-    playerEl.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  const body = document.createElement("div");
-  body.className = "body";
-  const h = document.createElement("h2");
-  h.textContent = item.title || id;
-  const by = document.createElement("p");
-  by.className = "by";
-  by.textContent = "By " + creator;
-  body.append(h, by);
-
-  if (lic && /^https?:\/\//.test(lic)) {
-    const a = document.createElement("a");
-    a.className = "lic";
-    a.href = lic;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.textContent = licenseName(lic);
-    body.append(a);
-  }
-
-  el.append(play, body);
-  return el;
-}
-
-async function load(term) {
-  grid.innerHTML = "";
-  statusEl.textContent = "Loading videos…";
-  let docs = [];
-  let lastErr = null;
-  for (const q of QUERIES) {
-    try {
-      docs = await search(q, term);
-      if (docs.length) break;
-    } catch (err) {
-      lastErr = err;
+const API = "https://graphql.anilist.co";
+const GENRES = ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Romance","Sci-Fi","Slice of Life","Sports"];
+const QUERY = `query($page:Int,$search:String,$genre:String,$sort:[MediaSort]){
+  Page(page:$page,perPage:24){
+    pageInfo{hasNextPage}
+    media(type:ANIME,isAdult:false,search:$search,genre:$genre,sort:$sort){
+      id title{romaji english} coverImage{large color} bannerImage description(asHtml:false)
+      averageScore episodes format status seasonYear genres trailer{id site}
+      externalLinks{site url type}
     }
   }
-  if (!docs.length) {
-    statusEl.textContent = lastErr
-      ? "Could not load videos (" + lastErr.message + "). Check your connection and try again."
-      : "No videos found. Try a different word.";
-    return;
-  }
-  statusEl.textContent = docs.length + " videos with a Creative Commons or public domain license.";
-  docs.forEach(d => grid.append(card(d)));
-  if (term) setPlayer(docs[0]); else playerEl.replaceChildren();
+}`;
+
+const $ = id => document.getElementById(id);
+const grid = $("grid"), statusEl = $("status"), moreBtn = $("more"), dlg = $("dlg");
+const state = { page:1, search:"", genre:"", busy:false };
+
+function nameOf(m) { return m.title.english || m.title.romaji; }
+function clean(html) {
+  const d = new DOMParser().parseFromString(html || "", "text/html");
+  return d.body.textContent.trim();
 }
 
-document.getElementById("search").addEventListener("submit", e => {
-  e.preventDefault();
-  load(document.getElementById("q").value);
+async function fetchPage() {
+  const body = { query:QUERY, variables:{
+    page:state.page, search:state.search || null, genre:state.genre || null,
+    sort:[state.search ? "SEARCH_MATCH" : "TRENDING_DESC"]
+  }};
+  const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" }, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  if (j.errors) throw new Error(j.errors[0].message);
+  return j.data.Page;
+}
+
+function makeCard(m) {
+  const b = document.createElement("button");
+  b.className = "card";
+  b.type = "button";
+  const img = document.createElement("img");
+  img.src = m.coverImage.large;
+  img.alt = nameOf(m);
+  img.loading = "lazy";
+  b.append(img);
+  if (m.averageScore) {
+    const s = document.createElement("span");
+    s.className = "score";
+    s.textContent = (m.averageScore / 10).toFixed(1);
+    b.append(s);
+  }
+  const h = document.createElement("h2");
+  h.textContent = nameOf(m);
+  const sm = document.createElement("small");
+  sm.textContent = [m.format, m.seasonYear].filter(Boolean).join(" · ");
+  b.append(h, sm);
+  b.addEventListener("click", () => openDetails(m));
+  return b;
+}
+
+async function load(reset) {
+  if (state.busy) return;
+  state.busy = true;
+  if (reset) { state.page = 1; grid.replaceChildren(); moreBtn.hidden = true; }
+  statusEl.textContent = "Loading…";
+  try {
+    const page = await fetchPage();
+    page.media.forEach(m => grid.append(makeCard(m)));
+    statusEl.textContent = grid.children.length ? "" : "No anime found. Try a different name.";
+    moreBtn.hidden = !page.pageInfo.hasNextPage;
+  } catch (e) {
+    statusEl.textContent = "Could not load anime (" + e.message + "). Check your connection and try again.";
+  }
+  state.busy = false;
+}
+
+function setTitle() {
+  $("title").textContent = state.search ? 'Results for "' + state.search + '"'
+    : state.genre ? state.genre : "Trending now";
+}
+
+function openDetails(m) {
+  dlg.replaceChildren();
+  const hero = document.createElement("div");
+  hero.className = "hero";
+  const bg = m.bannerImage || m.coverImage.large;
+  hero.style.backgroundImage = "url(" + bg + ")";
+
+  const x = document.createElement("button");
+  x.className = "x"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Close");
+  x.addEventListener("click", () => dlg.close());
+  hero.append(x);
+
+  if (m.trailer && m.trailer.site === "youtube") {
+    const t = document.createElement("button");
+    t.className = "trailer"; t.type = "button"; t.textContent = "▶ Play trailer";
+    t.addEventListener("click", () => {
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube.com/embed/" + encodeURIComponent(m.trailer.id) + "?autoplay=1";
+      f.allow = "autoplay; encrypted-media; fullscreen";
+      f.allowFullscreen = true;
+      f.title = nameOf(m) + " trailer";
+      hero.replaceChildren(f, x);
+      hero.style.backgroundImage = "none";
+    });
+    hero.append(t);
+  }
+
+  const info = document.createElement("div");
+  info.className = "info";
+  const h = document.createElement("h2"); h.textContent = nameOf(m);
+  const meta = document.createElement("p"); meta.className = "meta";
+  meta.textContent = [m.format, m.seasonYear, m.episodes ? m.episodes + " episodes" : null,
+    m.averageScore ? "Score " + (m.averageScore / 10).toFixed(1) : null].filter(Boolean).join(" · ");
+  const desc = document.createElement("p"); desc.className = "desc";
+  desc.textContent = clean(m.description) || "No description available.";
+  const tags = document.createElement("div"); tags.className = "tags";
+  m.genres.forEach(g => { const s = document.createElement("span"); s.textContent = g; tags.append(s); });
+
+  const wh = document.createElement("h3"); wh.textContent = "Where to watch";
+  const links = (m.externalLinks || []).filter(l => l.type === "STREAMING");
+  const box = document.createElement(links.length ? "div" : "p");
+  if (links.length) {
+    box.className = "watch";
+    links.forEach(l => {
+      const a = document.createElement("a");
+      a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = l.site;
+      box.append(a);
+    });
+  } else {
+    box.className = "note";
+    box.textContent = "No official streaming link is listed for this title yet.";
+  }
+  info.append(h, meta, tags, desc, wh, box);
+  dlg.append(hero, info);
+  dlg.showModal();
+}
+
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", () => dlg.replaceChildren());
+
+const chips = $("chips");
+function addChip(label, value) {
+  const c = document.createElement("button");
+  c.className = "chip"; c.type = "button"; c.textContent = label; c.dataset.v = value;
+  c.setAttribute("aria-pressed", value === state.genre ? "true" : "false");
+  c.addEventListener("click", () => {
+    state.genre = value; state.search = ""; $("q").value = "";
+    chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c ? "true" : "false"));
+    setTitle(); load(true);
+  });
+  chips.append(c);
+}
+addChip("All", "");
+GENRES.forEach(g => addChip(g, g));
+
+let timer;
+$("q").addEventListener("input", e => {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    state.search = e.target.value.trim(); state.genre = "";
+    chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "" ? "true" : "false"));
+    setTitle(); load(true);
+  }, 400);
 });
-load("");
+moreBtn.addEventListener("click", () => { state.page++; load(false); });
+
+load(true);
 </script>
 </body>
 </html>
