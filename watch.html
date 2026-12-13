@@ -200,8 +200,6 @@ function zomChange(direction) {
 }
 </script>
 
-
-
 <!-- ZOM 100 SMALL ANIME CARD -->
 <div class="zom-card">
   <img src="zom100-poster.jpg" alt="Zom 100">
@@ -344,6 +342,66 @@ const zomVideoIDs = [
  "R2-Zl1dNj4A",
  "J_On-xhgfIs",
  "jUaLAQ5urjg",
+ "PDs4lMd79Ik",
+ "DCLQw2Mgbp0",
+ "tOVJoXZy6b4",
+ "wV6w9xERrYg",
+ "-sI5BAsTeFk",
+ "0rZu6hu0Sp8",
+ "CD91PYi4puw"
+];
+
+let zomCurrent = 0;
+
+function zomPopupOpen() {
+  document.getElementById("zomPopup").hidden = false;
+}
+
+function zomPopupClose() {
+  document.getElementById("zomPopup").hidden = true;
+  document.getElementById("zomVideoBox").replaceChildren();
+}
+
+const zomGrid = document.getElementById("zomEpisodeGrid");
+
+zomVideoIDs.forEach((id,i) => {
+  const btn = document.createElement("button");
+  btn.textContent = "EP " + (i+1);
+  btn.onclick = () => zomPlay(i);
+  zomGrid.appendChild(btn);
+});
+
+function zomPlay(i) {
+  zomCurrent = (i+12)%12;
+
+  document.getElementById("zomEpisodeName").textContent =
+    "Episode " + (zomCurrent+1);
+
+  document.querySelectorAll("#zomEpisodeGrid button")
+    .forEach((b,n) => b.classList.toggle("active",n===zomCurrent));
+
+  const box = document.getElementById("zomVideoBox");
+  box.replaceChildren();
+
+  const note = document.createElement("p");
+  note.textContent = "अगर इस वीडियो की embedding की अनुमति है, तो नीचे प्लेयर खुलेगा।";
+  box.appendChild(note);
+
+  const frame = document.createElement("iframe");
+  frame.src = "https://www.youtube.com/embed/" +
+    encodeURIComponent(zomVideoIDs[zomCurrent]);
+  frame.title = "Zom 100 Episode " + (zomCurrent+1);
+  frame.allowFullscreen = true;
+  frame.allow = "encrypted-media; picture-in-picture";
+  box.appendChild(frame);
+}
+
+function zomChange(direction) {
+  zomPlay(zomCurrent+direction);
+}
+</script>
+
+
  "PDs4lMd79Ik",
  "DCLQw2Mgbp0",
  "tOVJoXZy6b4",
