@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch - ainxsi man</title>
+<style>
+  :root { --bg:#0e0f1a; --card:#171828; --line:#262842; --ink:#eceef8; --muted:#9aa0bd; --accent:#8b7cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui, "Segoe UI", Roboto, sans-serif; line-height:1.5; }
+  button { font:inherit; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .wrap { max-width:1200px; margin:0 auto; padding:0 16px; }
+  header { position:sticky; top:0; z-index:5; background:rgba(14,15,26,.96); border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top); }
+  .logo { font-size:1.4rem; font-weight:800; padding:12px 0; letter-spacing:-.02em; }
+  .logo b { color:var(--accent); }
+  main.wrap { padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
+  h1 { font-size:1.15rem; margin:20px 0 14px; }
+  #list { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:18px; }
+  .vid { padding:0; border:0; background:none; color:inherit; text-align:left; }
+  .thumb { position:relative; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:var(--card); }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb span { position:absolute; inset:0; display:grid; place-items:center; font-size:2.6rem; color:#fff; background:rgba(0,0,0,.3); }
+  .vid h2 { font-size:1rem; margin:8px 0 0; font-weight:700; }
+  dialog { width:min(900px, 96vw); padding:0; border:0; border-radius:12px; background:#000; overflow:hidden; }
+  dialog::backdrop { background:rgba(0,0,0,.8); }
+  dialog iframe { width:100%; aspect-ratio:16/9; border:0; display:block; }
+  .x { position:absolute; top:8px; right:8px; width:42px; height:42px; border-radius:50%; border:0; background:rgba(0,0,0,.75); color:#fff; font-size:1.2rem; z-index:2; }
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:8; display:flex; background:#171828; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+  nav a { flex:1; min-height:60px; color:var(--muted); text-decoration:none; padding:8px 2px; font-size:.72rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  nav a span { font-size:1.3rem; line-height:1; }
+  nav a[aria-current="page"] { color:var(--accent); font-weight:800; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap"><div class="logo">ainxsi <b>man</b></div></div>
+</header>
+
+<main class="wrap">
+  <h1>Watch</h1>
+  <div id="list"></div>
+</main>
+
+<nav aria-label="Main">
+  <a href="index.html#home"><span>🏠</span>Home</a>
+  <a href="index.html#platforms"><span>📺</span>Platforms</a>
+  <a href="index.html#top"><span>⭐</span>Top rated</a>
+  <a href="watch.html" aria-current="page"><span>▶️</span>Watch</a>
+  <a href="index.html#search"><span>🔍</span>Search</a>
+</nav>
+
+<dialog id="dlg" aria-label="Video player"></dialog>
+
+<script>
+// Naya video jodne ke liye neeche ek nayi line add karo: { id:"YOUTUBE_ID", title:"Naam" },
+const VIDEOS = [
+  { id:"MnzuXZJ76h8", title:"Solo Leveling" }
+];
+
+const list = document.getElementById("list");
+const dlg = document.getElementById("dlg");
+
+VIDEOS.forEach(v => {
+  const b = document.createElement("button");
+  b.className = "vid"; b.type = "button";
+  const t = document.createElement("div"); t.className = "thumb";
+  const img = document.createElement("img");
+  img.alt = v.title; img.loading = "lazy";
+  img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/maxresdefault.jpg";
+  img.addEventListener("error", () => { img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg"; }, { once:true });
+  const p = document.createElement("span"); p.textContent = "▶";
+  t.append(img, p);
+  const h = document.createElement("h2"); h.textContent = v.title;
+  b.append(t, h);
+  b.addEventListener("click", () => {
+    const x = document.createElement("button");
+    x.className = "x"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Close");
+    x.addEventListener("click", () => dlg.close());
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube.com/embed/" + encodeURIComponent(v.id) + "?autoplay=1";
+    f.allow = "autoplay; encrypted-media; fullscreen"; f.allowFullscreen = true; f.title = v.title;
+    dlg.replaceChildren(x, f);
+    dlg.showModal();
+  });
+  list.append(b);
+});
+
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", () => dlg.replaceChildren());
+</script>
+</body>
+</html>
