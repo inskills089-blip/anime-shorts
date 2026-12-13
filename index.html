@@ -162,7 +162,11 @@ const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 async function gql(query, variables) {
   const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" }, body:JSON.stringify({ query, variables }) });
-  if (!r.ok) throw new Error("HTTP " + r.status);
+  if (!r.ok) {
+    let t = "";
+    try { t = (await r.json()).errors[0].message; } catch (e) {}
+    throw new Error("HTTP " + r.status + (t ? ": " + t : ""));
+  }
   const j = await r.json();
   if (j.errors) throw new Error(j.errors[0].message);
   return j.data;
@@ -277,13 +281,13 @@ async function load(reset) {
   try {
     const top = state.view === "top" && !state.q;
     const base = top ? "SCORE_DESC" : yearMode() ? "POPULARITY_DESC" : state.platform ? "POPULARITY_DESC" : "TRENDING_DESC";
-    const d = await gql(QUERY, {
-      page:state.page, search:state.q || null,
-      genre:state.view === "home" ? (state.genre || null) : null,
-      lic:state.platform ? state.platform.id : null,
-      sort:[state.q ? "SEARCH_MATCH" : base],
-      pop:top ? 30000 : null, year:yearMode() ? +yr.value : null
-    });
+    const vars = { page:state.page, sort:[state.q ? "SEARCH_MATCH" : base] };
+    if (state.q) vars.search = state.q;
+    if (state.view === "home" && state.genre) vars.genre = state.genre;
+    if (state.platform) vars.lic = state.platform.id;
+    if (top) vars.pop = 30000;
+    if (yearMode()) vars.year = +yr.value;
+    const d = await gql(QUERY, vars);
     if (tok !== state.tok) return;
     const sd = yearMode();
     d.Page.media.forEach(m => grid.append(makeCard(m, sd)));
