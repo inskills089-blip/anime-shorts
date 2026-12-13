@@ -60,6 +60,7 @@
   #vdlg { width:min(900px, 96vw); padding:0; border:0; border-radius:12px; background:#000; overflow:hidden; }
   #vdlg::backdrop { background:rgba(0,0,0,.8); }
   #vdlg iframe { width:100%; aspect-ratio:16/9; border:0; display:block; }
+  #vdlg video { width:100%; max-height:80vh; display:block; background:#000; }
   .day { font-size:1rem; margin:22px 0 10px; color:var(--accent); }
   .tz { color:var(--muted); font-size:.85rem; margin:0 0 4px; }
   .ep { display:flex; gap:12px; align-items:center; width:100%; padding:10px; margin:0 0 8px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-align:left; }
@@ -159,6 +160,7 @@
 <dialog id="dlg" aria-label="Anime details"></dialog>
 <dialog id="vdlg" aria-label="Video player"></dialog>
 
+<script src="watch.js"></script>
 <script>
 /* Visitor counter: GoatCounter account ka naam neeche "" ke andar likho.
    Jaise: const GOATCOUNTER = "ainxsi"; */
@@ -171,11 +173,8 @@ if (GOATCOUNTER) {
   document.head.append(gc);
 }
 
-/* Watch tab ke videos. Naya video jodne ke liye ek nayi line add karo:
-   { id:"YOUTUBE_ID", title:"Naam" },  (sirf official uploads rakho) */
-const VIDEOS = [
-  { id:"MnzuXZJ76h8", title:"Solo Leveling" }
-];
+/* Watch ke videos watch.js file se aate hain */
+const LIST = (typeof VIDEOS !== "undefined" && Array.isArray(VIDEOS)) ? VIDEOS : [];
 
 const API = "https://graphql.anilist.co";
 const GENRES = ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Romance","Sci-Fi","Slice of Life","Sports"];
@@ -345,29 +344,45 @@ async function load(reset) {
   state.busy = false;
 }
 
-/* Watch tab */
+/* Watch tab (videos watch.js se) */
 function renderWatch() {
   watchBox.replaceChildren();
-  VIDEOS.forEach(v => {
+  if (!LIST.length) {
+    const p = document.createElement("p");
+    p.className = "note"; p.textContent = "No videos yet. Check back soon.";
+    watchBox.append(p);
+    return;
+  }
+  LIST.forEach(v => {
     const b = document.createElement("button");
     b.className = "vid"; b.type = "button";
     const t = document.createElement("div"); t.className = "vthumb";
-    const img = document.createElement("img");
-    img.alt = v.title; img.loading = "lazy";
-    img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/maxresdefault.jpg";
-    img.addEventListener("error", () => { img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg"; }, { once:true });
+    const src = v.file ? v.poster : "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/maxresdefault.jpg";
+    if (src) {
+      const img = document.createElement("img");
+      img.alt = v.title || ""; img.loading = "lazy"; img.src = src;
+      if (!v.file) img.addEventListener("error", () => { img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg"; }, { once:true });
+      t.append(img);
+    }
     const p = document.createElement("span"); p.textContent = "▶";
-    t.append(img, p);
-    const h = document.createElement("h2"); h.textContent = v.title;
+    t.append(p);
+    const h = document.createElement("h2"); h.textContent = v.title || "";
     b.append(t, h);
     b.addEventListener("click", () => {
       const x = document.createElement("button");
       x.className = "x"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Close");
       x.addEventListener("click", () => vdlg.close());
-      const f = document.createElement("iframe");
-      f.src = "https://www.youtube.com/embed/" + encodeURIComponent(v.id) + "?autoplay=1";
-      f.allow = "autoplay; encrypted-media; fullscreen"; f.allowFullscreen = true; f.title = v.title;
-      vdlg.replaceChildren(x, f);
+      let media;
+      if (v.file) {
+        media = document.createElement("video");
+        media.src = v.file; media.controls = true; media.autoplay = true; media.playsInline = true;
+        if (v.poster) media.poster = v.poster;
+      } else {
+        media = document.createElement("iframe");
+        media.src = "https://www.youtube.com/embed/" + encodeURIComponent(v.id) + "?autoplay=1";
+        media.allow = "autoplay; encrypted-media; fullscreen"; media.allowFullscreen = true; media.title = v.title || "Video";
+      }
+      vdlg.replaceChildren(x, media);
       vdlg.showModal();
     });
     watchBox.append(b);
