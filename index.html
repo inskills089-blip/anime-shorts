@@ -60,6 +60,7 @@
   #vdlg { width:min(900px, 96vw); padding:0; border:0; border-radius:12px; background:#000; overflow:hidden; }
   #vdlg::backdrop { background:rgba(0,0,0,.8); }
   #vdlg iframe { width:100%; aspect-ratio:16/9; border:0; display:block; }
+  #vdlg video { width:100%; max-height:80vh; display:block; background:#000; }
   .day { font-size:1rem; margin:22px 0 10px; color:var(--accent); }
   .tz { color:var(--muted); font-size:.85rem; margin:0 0 4px; }
   .ep { display:flex; gap:12px; align-items:center; width:100%; padding:10px; margin:0 0 8px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-align:left; }
@@ -76,6 +77,7 @@
   .av button { width:40px; height:40px; border-radius:50%; padding:0; border:2px solid var(--line); overflow:hidden; background:none; }
   .av img { width:100%; height:100%; display:block; }
   #status { color:var(--muted); }
+  .note { color:var(--muted); font-size:.9rem; }
   #more { display:block; width:100%; max-width:360px; margin:28px auto 0; padding:16px; border-radius:10px; border:2px solid var(--accent); background:var(--card); color:var(--ink); font-weight:800; }
   .foot { margin:36px 0 0; padding:16px 0 0; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; text-align:center; }
   .foot a { color:var(--accent); }
@@ -100,7 +102,6 @@
   .info h3 { font-size:1rem; margin:18px 0 10px; }
   .watch { display:flex; gap:10px; flex-wrap:wrap; }
   .watch a { padding:10px 16px; border-radius:8px; background:var(--accent); color:#0e0f1a; font-weight:700; text-decoration:none; }
-  .note { color:var(--muted); font-size:.9rem; }
 </style>
 </head>
 <body>
@@ -160,6 +161,20 @@
 <dialog id="vdlg" aria-label="Video player"></dialog>
 
 <script>
+/* ============ WATCH KE VIDEOS YAHAN LIKHO ============
+   Har video ki ek line. Line ke aakhir mein comma (,) zaroor lagao.
+   Seedhe quotes " " hi use karo.
+
+   YouTube video:
+     { id:"YOUTUBE_ID", title:"Naam" },
+
+   Apni upload ki hui video file (file aur photo GitHub par usi naam se hon):
+     { file:"naam.mp4", poster:"naam.jpg", title:"Naam" },
+   ===================================================== */
+const VIDEOS = [
+  // { id:"YOUTUBE_ID", title:"Naam" },
+];
+
 /* Visitor counter: GoatCounter account ka naam neeche "" ke andar likho.
    Jaise: const GOATCOUNTER = "ainxsi"; */
 const GOATCOUNTER = "";
@@ -170,12 +185,6 @@ if (GOATCOUNTER) {
   gc.dataset.goatcounter = "https://" + GOATCOUNTER + ".goatcounter.com/count";
   document.head.append(gc);
 }
-
-/* Watch tab ke videos. Naya video jodne ke liye ek nayi line add karo:
-   { id:"YOUTUBE_ID", title:"Naam" },  (sirf official uploads rakho) */
-const VIDEOS = [
-  { id:"MnzuXZJ76h8", title:"Solo Leveling" }
-];
 
 const API = "https://graphql.anilist.co";
 const GENRES = ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Romance","Sci-Fi","Slice of Life","Sports"];
@@ -204,6 +213,11 @@ const grid = $("grid"), sched = $("sched"), statusEl = $("status"), moreBtn = $(
       tools = $("tools"), yr = $("yr"), profile = $("profile"), foot = $("foot"), watchBox = $("watchBox");
 const state = { view:"home", page:1, q:"", genre:"", platform:null, busy:false, tok:0, sources:null, lastDay:"" };
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const rand = n => Math.floor(Math.random() * n);
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
 
 async function gql(query, variables) {
   const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" }, body:JSON.stringify({ query, variables }) });
@@ -290,7 +304,8 @@ function makeHeart(m) {
   return hb;
 }
 
-function makeCard(m, showDate) {
+/* Rating (peela badge) sirf tab dikhta hai jab showScore true ho, yaani sirf Top section mein */
+function makeCard(m, showDate, showScore) {
   const w = document.createElement("div");
   w.className = "card";
   const b = document.createElement("button");
@@ -303,7 +318,7 @@ function makeCard(m, showDate) {
   b.append(img, h, sm);
   b.addEventListener("click", () => openDetails(m));
   w.append(b, makeHeart(m));
-  if (m.averageScore) {
+  if (showScore && m.averageScore) {
     const s = document.createElement("span");
     s.className = "score"; s.textContent = (m.averageScore / 10).toFixed(1);
     w.append(s);
@@ -315,16 +330,18 @@ const yearMode = () => state.view === "search" && !state.q && yr.value !== "week
 const weekMode = () => state.view === "search" && !state.q && yr.value === "week";
 
 async function load(reset) {
+  const top = state.view === "top" && !state.q;
+  const home = state.view === "home" && !state.q;
   if (reset) {
     state.tok++; state.busy = false; grid.replaceChildren(); moreBtn.hidden = true;
-    state.page = (state.view === "top" && !state.q) ? 1 + Math.floor(Math.random() * 8) : 1;
+    /* Top aur Home mein har refresh par alag page, taaki naye anime aayein */
+    state.page = top ? 1 + rand(8) : home ? 1 + rand(6) : 1;
   }
   if (state.busy) return;
   const tok = state.tok;
   state.busy = true;
   statusEl.textContent = "Loading…";
   try {
-    const top = state.view === "top" && !state.q;
     const base = top ? "SCORE_DESC" : yearMode() ? "POPULARITY_DESC" : state.platform ? "POPULARITY_DESC" : "TRENDING_DESC";
     const vars = { page:state.page, sort:[state.q ? "SEARCH_MATCH" : base] };
     if (state.q) vars.search = state.q;
@@ -334,8 +351,11 @@ async function load(reset) {
     if (yearMode()) vars.year = +yr.value;
     const d = await gql(QUERY, vars);
     if (tok !== state.tok) return;
+    let items = d.Page.media.slice();
+    if (home) shuffle(items);
     const sd = yearMode();
-    d.Page.media.forEach(m => grid.append(makeCard(m, sd)));
+    const showScore = state.view === "top";
+    items.forEach(m => grid.append(makeCard(m, sd, showScore)));
     statusEl.textContent = grid.children.length ? "" : "No anime found.";
     moreBtn.hidden = !d.Page.pageInfo.hasNextPage;
   } catch (e) {
@@ -348,26 +368,42 @@ async function load(reset) {
 /* Watch tab */
 function renderWatch() {
   watchBox.replaceChildren();
+  if (!VIDEOS.length) {
+    const p = document.createElement("p");
+    p.className = "note"; p.textContent = "No videos yet. Check back soon.";
+    watchBox.append(p);
+    return;
+  }
   VIDEOS.forEach(v => {
     const b = document.createElement("button");
     b.className = "vid"; b.type = "button";
     const t = document.createElement("div"); t.className = "vthumb";
-    const img = document.createElement("img");
-    img.alt = v.title; img.loading = "lazy";
-    img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/maxresdefault.jpg";
-    img.addEventListener("error", () => { img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg"; }, { once:true });
+    const src = v.file ? v.poster : "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/maxresdefault.jpg";
+    if (src) {
+      const img = document.createElement("img");
+      img.alt = v.title || ""; img.loading = "lazy"; img.src = src;
+      if (!v.file) img.addEventListener("error", () => { img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg"; }, { once:true });
+      t.append(img);
+    }
     const p = document.createElement("span"); p.textContent = "▶";
-    t.append(img, p);
-    const h = document.createElement("h2"); h.textContent = v.title;
+    t.append(p);
+    const h = document.createElement("h2"); h.textContent = v.title || "";
     b.append(t, h);
     b.addEventListener("click", () => {
       const x = document.createElement("button");
       x.className = "x"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Close");
       x.addEventListener("click", () => vdlg.close());
-      const f = document.createElement("iframe");
-      f.src = "https://www.youtube.com/embed/" + encodeURIComponent(v.id) + "?autoplay=1";
-      f.allow = "autoplay; encrypted-media; fullscreen"; f.allowFullscreen = true; f.title = v.title;
-      vdlg.replaceChildren(x, f);
+      let media;
+      if (v.file) {
+        media = document.createElement("video");
+        media.src = v.file; media.controls = true; media.autoplay = true; media.playsInline = true;
+        if (v.poster) media.poster = v.poster;
+      } else {
+        media = document.createElement("iframe");
+        media.src = "https://www.youtube.com/embed/" + encodeURIComponent(v.id) + "?autoplay=1";
+        media.allow = "autoplay; encrypted-media; fullscreen"; media.allowFullscreen = true; media.title = v.title || "Video";
+      }
+      vdlg.replaceChildren(x, media);
       vdlg.showModal();
     });
     watchBox.append(b);
@@ -599,7 +635,7 @@ function openDetails(m) {
   const meta = document.createElement("p"); meta.className = "meta";
   meta.textContent = [m.format, m.startDate && m.startDate.year ? "Starts " + fmtDate(m.startDate) : m.seasonYear,
     m.episodes ? m.episodes + " episodes" : null,
-    m.averageScore ? "Score " + (m.averageScore / 10).toFixed(1) : null].filter(Boolean).join(" · ");
+    state.view === "top" && m.averageScore ? "Score " + (m.averageScore / 10).toFixed(1) : null].filter(Boolean).join(" · ");
   const tags = document.createElement("div"); tags.className = "tags";
   m.genres.forEach(g => { const s = document.createElement("span"); s.textContent = g; tags.append(s); });
   const desc = document.createElement("p"); desc.className = "desc";
