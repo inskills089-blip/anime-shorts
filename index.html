@@ -56,6 +56,8 @@
   .av img { width:100%; height:100%; display:block; }
   #status { color:var(--muted); }
   #more { display:block; width:100%; max-width:360px; margin:28px auto 0; padding:16px; border-radius:10px; border:2px solid var(--accent); background:var(--card); color:var(--ink); font-weight:800; }
+  .foot { margin:36px 0 0; padding:16px 0 0; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; text-align:center; }
+  .foot a { color:var(--accent); }
   [hidden] { display:none !important; }
   nav { position:fixed; left:0; right:0; bottom:0; z-index:8; display:flex; background:#171828; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
   nav button { flex:1; min-height:60px; border:0; background:none; color:var(--muted); padding:8px 1px; font-size:.66rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
@@ -118,6 +120,9 @@
     <div class="rail" id="simBox"></div>
   </section>
   <button id="more" type="button" hidden>Load more</button>
+  <footer class="foot" id="foot" hidden>
+    <p>Anime data from AniList. This site does not host episodes.<br><a href="privacy.html">Privacy and disclaimer</a></p>
+  </footer>
 </main>
 
 <nav id="nav" aria-label="Main">
@@ -132,6 +137,17 @@
 <dialog id="dlg" aria-label="Anime details"></dialog>
 
 <script>
+/* Visitor counter: GoatCounter account ka naam neeche "" ke andar likho.
+   Jaise: const GOATCOUNTER = "ainxsi"; */
+const GOATCOUNTER = "";
+if (GOATCOUNTER) {
+  const gc = document.createElement("script");
+  gc.async = true;
+  gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = "https://" + GOATCOUNTER + ".goatcounter.com/count";
+  document.head.append(gc);
+}
+
 const API = "https://graphql.anilist.co";
 const GENRES = ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Romance","Sci-Fi","Slice of Life","Sports"];
 const PLATFORMS = [
@@ -156,7 +172,7 @@ const SRC_QUERY = `{ ExternalLinkSourceCollection(type:STREAMING, mediaType:ANIM
 const $ = id => document.getElementById(id);
 const grid = $("grid"), sched = $("sched"), statusEl = $("status"), moreBtn = $("more"), dlg = $("dlg"),
       tiles = $("tiles"), qEl = $("q"), chipsEl = $("chips"), simWrap = $("simWrap"), simBox = $("simBox"),
-      tools = $("tools"), yr = $("yr"), profile = $("profile");
+      tools = $("tools"), yr = $("yr"), profile = $("profile"), foot = $("foot");
 const state = { view:"home", page:1, q:"", genre:"", platform:null, busy:false, tok:0, sources:null, lastDay:"" };
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -432,6 +448,7 @@ async function setView(v, keepPlatform) {
   tools.hidden = !(plat || v === "top" || v === "search");
   yr.hidden = v !== "search";
   $("back").hidden = !plat; $("open").hidden = !plat;
+  foot.hidden = v !== "platforms";
   profile.hidden = true; $("savedTitle").hidden = true; simWrap.hidden = true; sched.hidden = true; grid.hidden = false;
   grid.replaceChildren(); sched.replaceChildren(); moreBtn.hidden = true; statusEl.textContent = "";
   qEl.placeholder = plat ? "Search in " + state.platform.name + "…" : v === "top" ? "Search top rated…" : "Search anime…";
