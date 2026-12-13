@@ -1,1 +1,177 @@
 
+
+<section class="zom-season">
+  <div class="zom-poster" onclick="openZomSeason()">
+    <img src="zom100-poster.jpg" alt="Zom 100 Bucket List of the Dead">
+    <div class="poster-overlay">
+      <h1>ZOM 100</h1>
+      <p>BUCKET LIST OF THE DEAD</p>
+      <button type="button">VIEW SEASON 1 ▶</button>
+    </div>
+  </div>
+
+  <div id="zomEpisodes" hidden>
+    <h2>Zom 100 – Season 1</h2>
+    <p>12 Episodes</p>
+    <div id="zomEpisodeList"></div>
+
+    <div id="zomDetails" hidden>
+      <h2 id="zomEpisodeTitle"></h2>
+      <p id="zomEpisodeInfo"></p>
+      <button id="zomWatch" type="button">WATCH NOW ▶</button>
+      <div id="zomPlayer"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.zom-season {
+  background:#10091c;
+  color:white;
+  padding:18px;
+  border-radius:18px;
+  font-family:Arial,sans-serif;
+}
+.zom-poster {
+  position:relative;
+  cursor:pointer;
+  overflow:hidden;
+  border-radius:16px;
+}
+.zom-poster img {
+  width:100%;
+  display:block;
+}
+.poster-overlay {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(transparent,rgba(0,0,0,.85));
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+  padding:20px;
+  text-align:center;
+}
+.poster-overlay h1 {
+  color:#ff16a5;
+  font-size:38px;
+  margin:5px;
+}
+.poster-overlay button,
+#zomWatch {
+  background:linear-gradient(90deg,#ff168f,#a52cff);
+  color:white;
+  border:0;
+  padding:14px 24px;
+  border-radius:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#zomEpisodeList {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.zom-episode {
+  background:#28163c;
+  color:white;
+  border:1px solid #56346c;
+  border-radius:10px;
+  padding:14px 5px;
+  cursor:pointer;
+}
+.zom-episode.active {
+  border:2px solid #ff27a9;
+}
+#zomDetails {
+  margin-top:20px;
+  padding:16px;
+  background:#1d102c;
+  border-radius:14px;
+}
+#zomPlayer iframe {
+  width:100%;
+  aspect-ratio:16/9;
+  border:0;
+  border-radius:12px;
+  margin-top:15px;
+}
+</style>
+
+<script>
+const zomVideos = [
+ "gAGS6W_nRks",
+ "INRAtWPhdvM",
+ "R2-Zl1dNj4A",
+ "J_On-xhgfIs",
+ "jUaLAQ5urjg",
+ "PDs4lMd79Ik",
+ "DCLQw2Mgbp0",
+ "tOVJoXZy6b4",
+ "wV6w9xERrYg",
+ "-sI5BAsTeFk",
+ "0rZu6hu0Sp8",
+ "CD91PYi4puw"
+];
+
+let selectedZomEpisode = 1;
+
+function openZomSeason() {
+  document.getElementById("zomEpisodes").hidden = false;
+  document.getElementById("zomEpisodes").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+const zomList = document.getElementById("zomEpisodeList");
+
+zomVideos.forEach((video, index) => {
+  const number = index + 1;
+  const button = document.createElement("button");
+  button.className = "zom-episode";
+  button.type = "button";
+  button.textContent = "Episode " + number;
+
+  button.addEventListener("click", () => {
+    selectedZomEpisode = number;
+
+    document.querySelectorAll(".zom-episode")
+      .forEach(b => b.classList.remove("active"));
+
+    button.classList.add("active");
+
+    document.getElementById("zomDetails").hidden = false;
+    document.getElementById("zomEpisodeTitle").textContent =
+      "Zom 100 – Episode " + number;
+
+    document.getElementById("zomEpisodeInfo").textContent =
+      "Season 1 • Episode " + number;
+
+    document.getElementById("zomPlayer").innerHTML = "";
+
+    document.getElementById("zomDetails").scrollIntoView({
+      behavior:"smooth"
+    });
+  });
+
+  zomList.appendChild(button);
+});
+
+document.getElementById("zomWatch").addEventListener("click", () => {
+  const video = zomVideos[selectedZomEpisode - 1];
+  const player = document.getElementById("zomPlayer");
+
+  player.innerHTML = "";
+
+  const iframe = document.createElement("iframe");
+  iframe.src = "https://www.youtube.com/embed/" +
+    encodeURIComponent(video);
+  iframe.title = "Zom 100 Episode " + selectedZomEpisode;
+  iframe.allow =
+    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
+
+  player.appendChild(iframe);
+});
+</script>
