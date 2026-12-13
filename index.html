@@ -39,6 +39,15 @@
   .card small { color:var(--muted); }
   .rail { display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; }
   .rail .card { flex:none; width:130px; }
+  #watchBox { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:18px; }
+  .vid { padding:0; border:0; background:none; color:inherit; text-align:left; }
+  .vthumb { position:relative; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:var(--card); }
+  .vthumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .vthumb span { position:absolute; inset:0; display:grid; place-items:center; font-size:2.6rem; color:#fff; background:rgba(0,0,0,.3); }
+  .vid h2 { font-size:1rem; margin:8px 0 0; font-weight:700; }
+  #vdlg { width:min(900px, 96vw); padding:0; border:0; border-radius:12px; background:#000; overflow:hidden; }
+  #vdlg::backdrop { background:rgba(0,0,0,.8); }
+  #vdlg iframe { width:100%; aspect-ratio:16/9; border:0; display:block; }
   .day { font-size:1rem; margin:22px 0 10px; color:var(--accent); }
   .tz { color:var(--muted); font-size:.85rem; margin:0 0 4px; }
   .ep { display:flex; gap:12px; align-items:center; width:100%; padding:10px; margin:0 0 8px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-align:left; }
@@ -63,8 +72,8 @@
   nav button { flex:1; min-height:60px; border:0; background:none; color:var(--muted); padding:8px 1px; font-size:.66rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
   nav button span { font-size:1.25rem; line-height:1; }
   nav button[aria-current="page"] { color:var(--accent); font-weight:800; }
-  dialog { width:min(780px, 94vw); max-height:92vh; padding:0; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); overflow:auto; }
-  dialog::backdrop { background:rgba(0,0,0,.7); }
+  #dlg { width:min(780px, 94vw); max-height:92vh; padding:0; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); overflow:auto; }
+  #dlg::backdrop { background:rgba(0,0,0,.7); }
   .hero { aspect-ratio:16/9; background:#000 center/cover no-repeat; position:relative; }
   .hero iframe { width:100%; height:100%; border:0; display:block; }
   .x { position:absolute; top:10px; right:10px; width:42px; height:42px; border-radius:50%; border:0; background:rgba(0,0,0,.7); color:#fff; font-size:1.2rem; z-index:2; }
@@ -100,6 +109,7 @@
     <a class="btn solid" id="open" target="_blank" rel="noopener noreferrer">Open website ↗</a>
   </div>
   <div id="tiles" hidden></div>
+  <div id="watchBox" hidden></div>
   <section id="profile" hidden>
     <div class="pf">
       <img id="avatar" alt="Profile photo">
@@ -135,6 +145,7 @@
 </nav>
 
 <dialog id="dlg" aria-label="Anime details"></dialog>
+<dialog id="vdlg" aria-label="Video player"></dialog>
 
 <script>
 /* Visitor counter: GoatCounter account ka naam neeche "" ke andar likho.
@@ -147,6 +158,12 @@ if (GOATCOUNTER) {
   gc.dataset.goatcounter = "https://" + GOATCOUNTER + ".goatcounter.com/count";
   document.head.append(gc);
 }
+
+/* Watch tab ke videos. Naya video jodne ke liye ek nayi line add karo:
+   { id:"YOUTUBE_ID", title:"Naam" },  (sirf official uploads rakho) */
+const VIDEOS = [
+  { id:"MnzuXZJ76h8", title:"Solo Leveling" }
+];
 
 const API = "https://graphql.anilist.co";
 const GENRES = ["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Romance","Sci-Fi","Slice of Life","Sports"];
@@ -170,9 +187,9 @@ const SIM_Q = `query($id:Int){Media(id:$id){recommendations(perPage:12,sort:RATI
 const SRC_QUERY = `{ ExternalLinkSourceCollection(type:STREAMING, mediaType:ANIME){ id site color } }`;
 
 const $ = id => document.getElementById(id);
-const grid = $("grid"), sched = $("sched"), statusEl = $("status"), moreBtn = $("more"), dlg = $("dlg"),
+const grid = $("grid"), sched = $("sched"), statusEl = $("status"), moreBtn = $("more"), dlg = $("dlg"), vdlg = $("vdlg"),
       tiles = $("tiles"), qEl = $("q"), chipsEl = $("chips"), simWrap = $("simWrap"), simBox = $("simBox"),
-      tools = $("tools"), yr = $("yr"), profile = $("profile"), foot = $("foot");
+      tools = $("tools"), yr = $("yr"), profile = $("profile"), foot = $("foot"), watchBox = $("watchBox");
 const state = { view:"home", page:1, q:"", genre:"", platform:null, busy:false, tok:0, sources:null, lastDay:"" };
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -316,6 +333,37 @@ async function load(reset) {
   state.busy = false;
 }
 
+/* Watch tab */
+function renderWatch() {
+  watchBox.replaceChildren();
+  VIDEOS.forEach(v => {
+    const b = document.createElement("button");
+    b.className = "vid"; b.type = "button";
+    const t = document.createElement("div"); t.className = "vthumb";
+    const img = document.createElement("img");
+    img.alt = v.title; img.loading = "lazy";
+    img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/maxresdefault.jpg";
+    img.addEventListener("error", () => { img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hqdefault.jpg"; }, { once:true });
+    const p = document.createElement("span"); p.textContent = "▶";
+    t.append(img, p);
+    const h = document.createElement("h2"); h.textContent = v.title;
+    b.append(t, h);
+    b.addEventListener("click", () => {
+      const x = document.createElement("button");
+      x.className = "x"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Close");
+      x.addEventListener("click", () => vdlg.close());
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube.com/embed/" + encodeURIComponent(v.id) + "?autoplay=1";
+      f.allow = "autoplay; encrypted-media; fullscreen"; f.allowFullscreen = true; f.title = v.title;
+      vdlg.replaceChildren(x, f);
+      vdlg.showModal();
+    });
+    watchBox.append(b);
+  });
+}
+vdlg.addEventListener("click", e => { if (e.target === vdlg) vdlg.close(); });
+vdlg.addEventListener("close", () => vdlg.replaceChildren());
+
 /* Airing schedule */
 function eta(sec) {
   const diff = sec - Date.now() / 1000;
@@ -423,6 +471,7 @@ function setTitle() {
   else if (v === "top") t = q ? 'Top results for "' + q + '"' : "Top rated anime";
   else if (v === "platforms") t = state.platform ? "Anime on " + state.platform.name : "Watch on your platform";
   else if (v === "search") t = q ? 'Results for "' + q + '"' : (yr.value === "week" ? "Airing this week" : "Anime of " + yr.value);
+  else if (v === "watch") t = "Watch";
   else t = "Profile";
   $("title").textContent = t;
 }
@@ -445,6 +494,7 @@ async function setView(v, keepPlatform) {
   qEl.hidden = v !== "home";
   chipsEl.hidden = v !== "home";
   tiles.hidden = !pickPlat;
+  watchBox.hidden = v !== "watch";
   tools.hidden = !(plat || v === "top" || v === "search");
   yr.hidden = v !== "search";
   $("back").hidden = !plat; $("open").hidden = !plat;
@@ -454,6 +504,7 @@ async function setView(v, keepPlatform) {
   qEl.placeholder = plat ? "Search in " + state.platform.name + "…" : v === "top" ? "Search top rated…" : "Search anime…";
   setTitle();
   window.scrollTo(0, 0);
+  if (v === "watch") { grid.hidden = true; renderWatch(); return; }
   if (v === "profile") { renderProfile(); return; }
   if (pickPlat) {
     statusEl.textContent = "Loading platforms…";
@@ -465,10 +516,7 @@ async function setView(v, keepPlatform) {
   refresh();
 }
 
-document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => {
-  if (b.dataset.v === "watch") { location.href = "watch.html"; return; }
-  setView(b.dataset.v);
-}));
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
 $("back").addEventListener("click", () => setView("platforms"));
 $("sbtn").addEventListener("click", () => {
   qEl.hidden = !qEl.hidden;
@@ -566,7 +614,7 @@ dlg.addEventListener("close", () => { dlg.replaceChildren(); if (state.view === 
 
 initProfile();
 const hv = location.hash.slice(1) === "mylist" ? "profile" : location.hash.slice(1);
-setView(["home","platforms","top","search","profile"].includes(hv) ? hv : "home");
+setView(["home","platforms","top","watch","search","profile"].includes(hv) ? hv : "home");
 </script>
 </body>
 </html>
