@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ainxsi man</title>
+<title>ainxsi man - Discover anime</title>
+<meta name="description" content="Trending and top rated anime, airing schedule, trailers and official places to watch.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ainxsi man">
+<meta property="og:title" content="ainxsi man - Discover anime">
+<meta property="og:description" content="Trending and top rated anime, airing schedule, trailers and official places to watch.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ainxsi man - Discover anime">
+<meta name="twitter:description" content="Trending and top rated anime, airing schedule, trailers and official places to watch.">
+<!-- Preview photo upload karne ke baad ye 2 line chalu karo (comment ke chinh hata kar, apna link daalo):
+<meta property="og:image" content="https://APNA-SITE-LINK/preview.jpg">
+<meta property="og:url" content="https://APNA-SITE-LINK/">
+-->
 <style>
   :root { --bg:#0e0f1a; --card:#171828; --line:#262842; --ink:#eceef8; --muted:#9aa0bd; --accent:#8b7cff; --gold:#f5b942; }
   * { box-sizing:border-box; }
@@ -486,6 +498,8 @@ async function setView(v, keepPlatform) {
   if (!keepPlatform) state.platform = null;
   state.q = ""; qEl.value = ""; state.tok++; state.busy = false;
   if (v === "search") yr.value = "week";
+  /* Refresh karne par isi section mein rahe */
+  try { history.replaceState(null, "", "#" + v); } catch (e) {}
   document.querySelectorAll("#nav button").forEach(b => {
     if (b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
