@@ -1,202 +1,201 @@
 
-<section id="zom100" class="zom-section">
-  <h2>ZOM 100</h2>
-  <p>BUCKET LIST OF THE DEAD</p>
-
-  <div class="zom-cover">
-    <img src="zom100-poster.jpg"
-         alt="Zom 100 Season 1">
-    <button onclick="zomOpen()">
-      WATCH SEASON 1 ▶
-    </button>
+<!-- ZOM 100 SMALL ANIME CARD -->
+<div class="zom-card">
+  <img src="zom100-poster.jpg" alt="Zom 100">
+  <div class="zom-info">
+    <b>Zom 100: Bucket List of the Dead</b>
+    <small>Season 1 • 12 Episodes</small>
+    <button onclick="zomPopupOpen()">VIEW SEASON →</button>
   </div>
+</div>
 
-  <div id="zomSeason" hidden>
-    <h2>Season 1 – Episodes</h2>
-    <div class="zom-player">
-      <button onclick="zomMove(-1)">❮</button>
-      <div class="zom-screen">
-        <div id="zomNumber">Episode 1</div>
-        <div id="zomVideo">
-          Select an episode to watch
-        </div>
-      </div>
-      <button onclick="zomMove(1)">❯</button>
+<!-- SMALL POPUP -->
+<div id="zomPopup" class="zom-overlay" hidden>
+  <div class="zom-modal">
+    <button class="zom-close" onclick="zomPopupClose()">✕</button>
+
+    <h3>ZOM 100 – Season 1</h3>
+
+    <div id="zomEpisodeGrid"></div>
+
+    <div class="zom-controls">
+      <button onclick="zomChange(-1)">❮</button>
+      <b id="zomEpisodeName">Episode 1</b>
+      <button onclick="zomChange(1)">❯</button>
     </div>
 
-    <h3 id="zomTitle">Episode 1</h3>
-    <p id="zomInfo">Season 1 • Episode 1</p>
-
-    <button class="zom-watch"
-            onclick="zomWatch()">
-      WATCH NOW ▶
-    </button>
-
-    <h3>All Episodes</h3>
-    <div id="zomList"></div>
+    <div id="zomVideoBox">
+      <p>अपना Episode चुनें</p>
+    </div>
   </div>
-</section>
+</div>
 
 <style>
-.zom-section {
-  background:#100719;
-  color:white;
-  padding:18px;
-  border-radius:18px;
-  margin:20px 0;
-  font-family:Arial,sans-serif;
-}
-.zom-section h2 {color:#ff35b2}
-.zom-cover {
-  position:relative;
-  border-radius:15px;
-  overflow:hidden;
-}
-.zom-cover img {
-  width:100%;
-  display:block;
-}
-.zom-cover button {
-  position:absolute;
-  bottom:18px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#ed159f;
-  color:white;
-  border:0;
-  padding:13px 20px;
-  border-radius:10px;
-  font-weight:bold;
-}
-.zom-player {
+.zom-card {
   display:flex;
   align-items:center;
-  gap:8px;
+  gap:12px;
+  padding:10px;
+  margin:12px 0;
+  background:#211632;
+  border:1px solid #75416e;
+  border-radius:13px;
+  color:white;
 }
-.zom-player > button {
-  background:#e91e9d;
+.zom-card img {
+  width:85px;
+  height:110px;
+  object-fit:cover;
+  border-radius:9px;
+}
+.zom-info {flex:1;min-width:0}
+.zom-info b {display:block;font-size:14px}
+.zom-info small {
+  display:block;
+  color:#c3b5d2;
+  margin:7px 0;
+}
+.zom-info button {
+  background:#e72b9d;
   color:white;
   border:0;
-  border-radius:50%;
-  width:42px;
-  height:42px;
-  font-size:20px;
+  border-radius:8px;
+  padding:9px 12px;
+  font-weight:bold;
 }
-.zom-screen {
-  flex:1;
-  min-width:0;
-  min-height:160px;
-  background:#08040d;
-  border:1px solid #71305e;
-  border-radius:12px;
+.zom-overlay {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#000d;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+}
+.zom-overlay[hidden] {display:none}
+.zom-modal {
+  width:100%;
+  max-width:430px;
+  max-height:85vh;
+  overflow:auto;
+  position:relative;
+  background:#190e25;
+  color:white;
+  border:1px solid #a23a8b;
+  border-radius:16px;
+  padding:16px;
+}
+.zom-close {
+  float:right;
+  background:#42213f;
+  color:white;
+  border:0;
+  padding:8px 11px;
+  border-radius:8px;
+}
+.zom-modal h3 {color:#ff55b9}
+#zomEpisodeGrid {
   display:grid;
-  place-items:center;
-  padding:15px;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px;
+  margin:15px 0;
+}
+#zomEpisodeGrid button,
+.zom-controls button {
+  background:#382044;
+  border:1px solid #75416e;
+  color:white;
+  border-radius:8px;
+  padding:10px 3px;
+}
+#zomEpisodeGrid button.active {
+  background:#e72b9d;
+}
+.zom-controls {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:12px 0;
+}
+#zomVideoBox {
+  background:#08050d;
+  border-radius:10px;
+  padding:8px;
+  min-height:65px;
   text-align:center;
 }
-#zomNumber {color:#ff54c1;font-weight:bold}
-#zomList {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:9px;
-}
-.zom-ep {
-  background:#291432;
-  color:white;
-  border:1px solid #67305f;
-  border-radius:9px;
-  padding:13px 3px;
-}
-.zom-ep.active {
-  border:2px solid #ff35b2;
-  background:#54204d;
-}
-.zom-watch {
+#zomVideoBox iframe {
   width:100%;
-  background:linear-gradient(90deg,#ed159f,#9e35ed);
-  color:white;
-  padding:15px;
+  aspect-ratio:16/9;
   border:0;
-  border-radius:10px;
-  font-weight:bold;
-  margin:12px 0;
+  border-radius:8px;
 }
 </style>
 
 <script>
-const zomEpisodes = Array.from(
-  {length:12},
-  (_,i) => ({
-    number:i+1,
-    title:"Episode "+(i+1),
-    embed:""
-  })
-);
+const zomVideoIDs = [
+ "gAGS6W_nRks",
+ "INRAtWPhdvM",
+ "R2-Zl1dNj4A",
+ "J_On-xhgfIs",
+ "jUaLAQ5urjg",
+ "PDs4lMd79Ik",
+ "DCLQw2Mgbp0",
+ "tOVJoXZy6b4",
+ "wV6w9xERrYg",
+ "-sI5BAsTeFk",
+ "0rZu6hu0Sp8",
+ "CD91PYi4puw"
+];
 
 let zomCurrent = 0;
 
-function zomOpen() {
-  document.getElementById("zomSeason").hidden = false;
-  document.getElementById("zomSeason")
-    .scrollIntoView({behavior:"smooth"});
-  zomSelect(0);
+function zomPopupOpen() {
+  document.getElementById("zomPopup").hidden = false;
 }
 
-function zomSelect(index) {
-  zomCurrent = Math.max(
-    0, Math.min(11,index)
-  );
-
-  const ep = zomEpisodes[zomCurrent];
-
-  document.getElementById("zomNumber").textContent =
-    ep.title;
-  document.getElementById("zomTitle").textContent =
-    ep.title;
-  document.getElementById("zomInfo").textContent =
-    "Season 1 • Episode " + ep.number;
-
-  document.getElementById("zomVideo").textContent =
-    "Episode " + ep.number +
-    " ka authorized video source abhi add nahi hua.";
-
-  document.querySelectorAll(".zom-ep")
-    .forEach((b,i) => {
-      b.classList.toggle("active",i===zomCurrent);
-    });
+function zomPopupClose() {
+  document.getElementById("zomPopup").hidden = true;
+  document.getElementById("zomVideoBox").replaceChildren();
 }
 
-function zomMove(direction) {
-  zomSelect((zomCurrent+direction+12)%12);
-}
+const zomGrid = document.getElementById("zomEpisodeGrid");
 
-function zomWatch() {
-  const ep = zomEpisodes[zomCurrent];
+zomVideoIDs.forEach((id,i) => {
+  const btn = document.createElement("button");
+  btn.textContent = "EP " + (i+1);
+  btn.onclick = () => zomPlay(i);
+  zomGrid.appendChild(btn);
+});
 
-  if (!ep.embed) {
-    alert("Is episode ka authorized video URL abhi add nahi hua.");
-    return;
-  }
+function zomPlay(i) {
+  zomCurrent = (i+12)%12;
+
+  document.getElementById("zomEpisodeName").textContent =
+    "Episode " + (zomCurrent+1);
+
+  document.querySelectorAll("#zomEpisodeGrid button")
+    .forEach((b,n) => b.classList.toggle("active",n===zomCurrent));
+
+  const box = document.getElementById("zomVideoBox");
+  box.replaceChildren();
+
+  const note = document.createElement("p");
+  note.textContent = "अगर इस वीडियो की embedding की अनुमति है, तो नीचे प्लेयर खुलेगा।";
+  box.appendChild(note);
 
   const frame = document.createElement("iframe");
-  frame.src = ep.embed;
+  frame.src = "https://www.youtube.com/embed/" +
+    encodeURIComponent(zomVideoIDs[zomCurrent]);
+  frame.title = "Zom 100 Episode " + (zomCurrent+1);
   frame.allowFullscreen = true;
-  frame.allow = "autoplay; encrypted-media; picture-in-picture";
-  frame.style.cssText =
-    "width:100%;aspect-ratio:16/9;border:0";
-
-  const box = document.getElementById("zomVideo");
-  box.textContent = "";
+  frame.allow = "encrypted-media; picture-in-picture";
   box.appendChild(frame);
 }
 
-const list = document.getElementById("zomList");
-
-zomEpisodes.forEach((ep,i) => {
-  const b = document.createElement("button");
-  b.className = "zom-ep";
-  b.textContent = "Episode "+ep.number;
-  b.onclick = () => zomSelect(i);
-  list.appendChild(b);
-});
+function zomChange(direction) {
+  zomPlay(zomCurrent+direction);
+}
 </script>
