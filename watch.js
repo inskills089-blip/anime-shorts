@@ -6,9 +6,7 @@
 // Apni upload ki hui video file (sirf wahi jiske rights aapke paas hon):
 //   { file:"naam.mp4", poster:"naam.jpg", title:"Naam" },
 
-const VIDEOS = [
-];
-<!-- ZOM 100 SMALL ANIME CARD -->
+const VIDEOS = <!-- ZOM 100 SMALL ANIME CARD -->
 <div class="zom-card">
   <img src="zom100-poster.jpg" alt="Zom 100">
   <div class="zom-info">
