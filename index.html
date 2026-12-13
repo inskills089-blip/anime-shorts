@@ -31,12 +31,22 @@
   .score { position:absolute; top:8px; left:8px; background:var(--gold); color:#2a2000; font-weight:800; font-size:.8rem; padding:2px 7px; border-radius:5px; }
   .card h2 { font-size:.92rem; margin:8px 0 0; line-height:1.3; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .card small { color:var(--muted); }
+  .rail { display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; }
+  .rail .card { flex:none; width:130px; }
+  .day { font-size:1rem; margin:22px 0 10px; color:var(--accent); }
+  .tz { color:var(--muted); font-size:.85rem; margin:0 0 4px; }
+  .ep { display:flex; gap:12px; align-items:center; width:100%; padding:10px; margin:0 0 8px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:inherit; text-align:left; }
+  .ep img { width:48px; height:68px; object-fit:cover; border-radius:6px; flex:none; background:var(--line); }
+  .ep .t { font-weight:800; color:var(--gold); min-width:78px; font-size:.95rem; }
+  .ep .n { flex:1; min-width:0; }
+  .ep .n b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:.95rem; }
+  .ep small { color:var(--muted); }
   #status { color:var(--muted); }
   #more { display:block; width:100%; max-width:360px; margin:28px auto 0; padding:16px; border-radius:10px; border:2px solid var(--accent); background:var(--card); color:var(--ink); font-weight:800; }
   [hidden] { display:none !important; }
   nav { position:fixed; left:0; right:0; bottom:0; z-index:8; display:flex; background:#171828; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
-  nav button { flex:1; min-height:60px; border:0; background:none; color:var(--muted); padding:8px 2px; font-size:.72rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
-  nav button span { font-size:1.3rem; line-height:1; }
+  nav button { flex:1; min-height:60px; border:0; background:none; color:var(--muted); padding:8px 1px; font-size:.66rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  nav button span { font-size:1.25rem; line-height:1; }
   nav button[aria-current="page"] { color:var(--accent); font-weight:800; }
   dialog { width:min(780px, 94vw); max-height:92vh; padding:0; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); overflow:auto; }
   dialog::backdrop { background:rgba(0,0,0,.7); }
@@ -46,11 +56,12 @@
   .trailer { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:12px 22px; border:0; border-radius:999px; background:var(--accent); color:#0e0f1a; font-weight:800; }
   .info { padding:18px 20px 24px; }
   .info h2 { font-size:1.5rem; margin:0 0 4px; }
+  .info .btn { margin:0 0 16px; }
   .meta { color:var(--muted); font-size:.9rem; margin:0 0 12px; }
   .desc { color:#cfd3ea; margin:0 0 18px; }
   .tags { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 18px; }
   .tags span { font-size:.8rem; padding:3px 10px; border-radius:999px; background:var(--line); }
-  .info h3 { font-size:1rem; margin:0 0 10px; }
+  .info h3 { font-size:1rem; margin:18px 0 10px; }
   .watch { display:flex; gap:10px; flex-wrap:wrap; }
   .watch a { padding:10px 16px; border-radius:8px; background:var(--accent); color:#0e0f1a; font-weight:700; text-decoration:none; }
   .note { color:var(--muted); font-size:.9rem; }
@@ -73,16 +84,22 @@
   </div>
   <div id="tiles" hidden></div>
   <p id="status" role="status"></p>
+  <div id="sched" hidden></div>
   <div id="grid"></div>
+  <section id="simWrap" hidden>
+    <h1 id="simTitle"></h1>
+    <div class="rail" id="simBox"></div>
+  </section>
   <button id="more" type="button" hidden>Load more</button>
 </main>
 
 <nav id="nav" aria-label="Main">
   <button data-v="home"><span>🏠</span>Home</button>
   <button data-v="platforms"><span>📺</span>Platforms</button>
-  <button data-v="top"><span>⭐</span>Top rated</button>
-  <button onclick="location.href='watch.html'"><span>▶️</span>Watch</button>
+  <button data-v="top"><span>⭐</span>Top</button>
+  <button data-v="watch"><span>▶️</span>Watch</button>
   <button data-v="search"><span>🔍</span>Search</button>
+  <button data-v="mylist"><span>💜</span>My List</button>
 </nav>
 
 <dialog id="dlg" aria-label="Anime details"></dialog>
@@ -97,21 +114,22 @@ const PLATFORMS = [
   ["Bilibili TV","https://www.bilibili.tv"], ["HIDIVE","https://www.hidive.com"],
   ["Hulu","https://www.hulu.com"], ["Tubi TV","https://tubitv.com"]
 ];
+const F = `id title{romaji english} coverImage{large} bannerImage description(asHtml:false)
+  averageScore episodes format status seasonYear genres trailer{id site} externalLinks{site url type} isAdult`;
 const QUERY = `query($page:Int,$search:String,$genre:String,$lic:Int,$sort:[MediaSort]){
-  Page(page:$page,perPage:24){
-    pageInfo{hasNextPage}
-    media(type:ANIME,isAdult:false,search:$search,genre:$genre,licensedById:$lic,sort:$sort){
-      id title{romaji english} coverImage{large} bannerImage description(asHtml:false)
-      averageScore episodes format status seasonYear genres trailer{id site}
-      externalLinks{site url type}
-    }
-  }
-}`;
+  Page(page:$page,perPage:24){pageInfo{hasNextPage}
+    media(type:ANIME,isAdult:false,search:$search,genre:$genre,licensedById:$lic,sort:$sort){${F}}}}`;
+const SCHED_Q = `query($page:Int,$from:Int,$to:Int){
+  Page(page:$page,perPage:40){pageInfo{hasNextPage}
+    airingSchedules(airingAt_greater:$from,airingAt_lesser:$to,sort:TIME){airingAt episode media{${F}}}}}`;
+const SIM_Q = `query($id:Int){Media(id:$id){recommendations(perPage:12,sort:RATING_DESC){nodes{mediaRecommendation{${F}}}}}}`;
 const SRC_QUERY = `{ ExternalLinkSourceCollection(type:STREAMING, mediaType:ANIME){ id site color } }`;
 
 const $ = id => document.getElementById(id);
-const grid = $("grid"), statusEl = $("status"), moreBtn = $("more"), dlg = $("dlg"), tiles = $("tiles"), qEl = $("q"), chipsEl = $("chips");
-const state = { view:"home", page:1, q:"", genre:"", platform:null, busy:false, tok:0, sources:null };
+const grid = $("grid"), sched = $("sched"), statusEl = $("status"), moreBtn = $("more"), dlg = $("dlg"),
+      tiles = $("tiles"), qEl = $("q"), chipsEl = $("chips"), simWrap = $("simWrap"), simBox = $("simBox");
+const state = { view:"home", page:1, q:"", genre:"", platform:null, busy:false, tok:0, sources:null, lastDay:"" };
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 async function gql(query, variables) {
   const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" }, body:JSON.stringify({ query, variables }) });
@@ -122,6 +140,16 @@ async function gql(query, variables) {
 }
 const nameOf = m => m.title.english || m.title.romaji;
 const clean = html => new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim();
+
+/* My List (saved in this browser) */
+function getList() { try { return JSON.parse(localStorage.getItem("ainxsi_list") || "[]"); } catch (e) { return []; } }
+function putList(a) { try { localStorage.setItem("ainxsi_list", JSON.stringify(a)); } catch (e) {} }
+const isSaved = id => getList().some(x => x.id === id);
+function toggleSave(m) {
+  let a = getList();
+  if (a.some(x => x.id === m.id)) a = a.filter(x => x.id !== m.id); else a.unshift(m);
+  putList(a);
+}
 
 function makeCard(m) {
   const b = document.createElement("button");
@@ -166,17 +194,83 @@ async function load(reset) {
   state.busy = false;
 }
 
-function setTitle() {
-  const v = state.view, q = state.q;
-  let t = "";
-  if (v === "home") t = q ? 'Results for "' + q + '"' : (state.genre || "Trending now");
-  else if (v === "top") t = q ? 'Top results for "' + q + '"' : "Top rated anime";
-  else if (v === "platforms") t = state.platform ? "Anime on " + state.platform.name : "Watch on your platform";
-  else if (v === "watch") t = "Watch";
-  else t = "Search";
-  $("title").textContent = t;
+/* Airing schedule */
+function eta(sec) {
+  const diff = sec - Date.now() / 1000;
+  if (diff < 3600) return "in " + Math.max(1, Math.ceil(diff / 60)) + " min";
+  if (diff < 86400) return "in " + Math.floor(diff / 3600) + "h " + Math.floor((diff % 3600) / 60) + "m";
+  return "in " + Math.floor(diff / 86400) + "d " + Math.floor((diff % 86400) / 3600) + "h";
+}
+function addRow(s) {
+  const dt = new Date(s.airingAt * 1000);
+  const key = dt.toDateString();
+  if (key !== state.lastDay) {
+    state.lastDay = key;
+    const h = document.createElement("h2");
+    h.className = "day";
+    h.textContent = dt.toLocaleDateString([], { weekday:"long", day:"numeric", month:"long" });
+    sched.append(h);
+  }
+  const m = s.media;
+  const b = document.createElement("button");
+  b.className = "ep"; b.type = "button";
+  const t = document.createElement("div"); t.className = "t";
+  t.textContent = dt.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+  const img = document.createElement("img"); img.src = m.coverImage.large; img.alt = ""; img.loading = "lazy";
+  const n = document.createElement("div"); n.className = "n";
+  const nm = document.createElement("b"); nm.textContent = nameOf(m);
+  const sm = document.createElement("small"); sm.textContent = "Episode " + s.episode + " · " + eta(s.airingAt);
+  n.append(nm, sm);
+  b.append(t, img, n);
+  b.addEventListener("click", () => openDetails(m));
+  sched.append(b);
+}
+async function loadSchedule(reset) {
+  if (reset) {
+    state.tok++; state.page = 1; state.busy = false; state.lastDay = "";
+    sched.replaceChildren(); moreBtn.hidden = true;
+    const tz = document.createElement("p"); tz.className = "tz";
+    tz.textContent = "Times shown in your local time (" + TZ + ")";
+    sched.append(tz);
+  }
+  if (state.busy) return;
+  const tok = state.tok;
+  state.busy = true;
+  statusEl.textContent = "Loading schedule…";
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const d = await gql(SCHED_Q, { page:state.page, from:now, to:now + 7 * 86400 });
+    if (tok !== state.tok) return;
+    d.Page.airingSchedules.filter(s => s.media && !s.media.isAdult).forEach(addRow);
+    statusEl.textContent = sched.children.length > 1 ? "" : "No episodes scheduled.";
+    moreBtn.hidden = !d.Page.pageInfo.hasNextPage;
+  } catch (e) {
+    if (tok !== state.tok) return;
+    statusEl.textContent = "Could not load schedule (" + e.message + "). Check your connection and try again.";
+  }
+  state.busy = false;
 }
 
+/* Similar anime */
+async function loadSimilar(id, box) {
+  box.textContent = "Loading…";
+  try {
+    const d = await gql(SIM_Q, { id });
+    const items = d.Media.recommendations.nodes.map(n => n.mediaRecommendation).filter(m => m && !m.isAdult);
+    box.replaceChildren(...items.map(makeCard));
+    if (!items.length) box.textContent = "No similar anime found.";
+  } catch (e) { box.textContent = "Could not load similar anime."; }
+}
+function renderMyList() {
+  const list = getList();
+  grid.hidden = false; sched.hidden = true;
+  grid.replaceChildren(...list.map(makeCard));
+  statusEl.textContent = list.length ? "" : "Nothing saved yet. Open any anime and tap Save to My List.";
+  simWrap.hidden = !list.length;
+  if (list.length) { $("simTitle").textContent = "Similar to " + nameOf(list[0]); loadSimilar(list[0].id, simBox); }
+}
+
+/* Platforms */
 async function loadSources() {
   if (state.sources) return;
   const d = await gql(SRC_QUERY);
@@ -186,7 +280,6 @@ async function loadSources() {
     return s ? { id:s.id, name:s.site, url, color:s.color } : null;
   }).filter(Boolean);
 }
-
 function renderTiles() {
   tiles.replaceChildren();
   const f = state.q.toLowerCase();
@@ -196,31 +289,47 @@ function renderTiles() {
     const b = document.createElement("button");
     b.className = "tile"; b.type = "button"; b.textContent = p.name;
     if (/^#[0-9a-f]{6}$/i.test(p.color || "")) b.style.borderColor = p.color;
-    b.addEventListener("click", () => { state.platform = p; setView(state.view, true); });
+    b.addEventListener("click", () => { state.platform = p; setView("platforms", true); });
     tiles.append(b);
   });
+}
+
+function setTitle() {
+  const v = state.view, q = state.q;
+  let t = "";
+  if (v === "home") t = q ? 'Results for "' + q + '"' : (state.genre || "Trending now");
+  else if (v === "top") t = q ? 'Top results for "' + q + '"' : "Top rated anime";
+  else if (v === "platforms") t = state.platform ? "Anime on " + state.platform.name : "Watch on your platform";
+  else if (v === "search") t = q ? 'Results for "' + q + '"' : "Airing this week";
+  else t = "My List";
+  $("title").textContent = t;
+}
+
+function refresh() {
+  if (state.view === "search" && !state.q) { grid.hidden = true; sched.hidden = false; grid.replaceChildren(); loadSchedule(true); }
+  else { grid.hidden = false; sched.hidden = true; sched.replaceChildren(); load(true); }
 }
 
 async function setView(v, keepPlatform) {
   state.view = v;
   if (!keepPlatform) state.platform = null;
-  state.q = ""; qEl.value = "";
-  state.tok++;
+  state.q = ""; qEl.value = ""; state.tok++; state.busy = false;
   document.querySelectorAll("#nav button").forEach(b => {
     if (b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
-  const searchable = v === "home" || v === "platforms" || v === "top";
+  const searchable = v !== "mylist";
   const pickPlat = v === "platforms" && !state.platform;
   qEl.hidden = !searchable;
   chipsEl.hidden = v !== "home";
   tiles.hidden = !pickPlat;
   $("platHead").hidden = !(v === "platforms" && state.platform);
-  grid.replaceChildren(); moreBtn.hidden = true; statusEl.textContent = "";
+  simWrap.hidden = true; sched.hidden = true; grid.hidden = false;
+  grid.replaceChildren(); sched.replaceChildren(); moreBtn.hidden = true; statusEl.textContent = "";
   qEl.placeholder = pickPlat ? "Search platforms…" : state.platform ? "Search in " + state.platform.name + "…"
     : v === "top" ? "Search top rated…" : "Search anime…";
   setTitle();
   window.scrollTo(0, 0);
-  if (!searchable) return;
+  if (v === "mylist") { renderMyList(); return; }
   if (pickPlat) {
     statusEl.textContent = "Loading platforms…";
     try { await loadSources(); if (state.view === "platforms" && !state.platform) renderTiles(); }
@@ -228,14 +337,23 @@ async function setView(v, keepPlatform) {
     return;
   }
   if (v === "platforms") { $("open").href = state.platform.url; $("open").textContent = "Open " + state.platform.name + " ↗"; }
-  load(true);
+  refresh();
 }
 
-document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.v === "watch") { location.href = "watch.html"; return; }
+  setView(b.dataset.v);
+  if (b.dataset.v === "search") qEl.focus();
+}));
 $("back").addEventListener("click", () => setView("platforms"));
-moreBtn.addEventListener("click", () => { state.page++; load(false); });
+
+function more() {
+  state.page++;
+  if (state.view === "search" && !state.q) loadSchedule(false); else load(false);
+}
+moreBtn.addEventListener("click", more);
 new IntersectionObserver(es => {
-  if (es[0].isIntersecting && !moreBtn.hidden && !state.busy) { state.page++; load(false); }
+  if (es[0].isIntersecting && !moreBtn.hidden && !state.busy) more();
 }, { rootMargin:"200px" }).observe(moreBtn);
 
 let timer;
@@ -245,7 +363,7 @@ qEl.addEventListener("input", () => {
     state.q = qEl.value.trim();
     setTitle();
     if (state.view === "platforms" && !state.platform) { if (state.sources) renderTiles(); }
-    else load(true);
+    else refresh();
   }, 400);
 });
 
@@ -263,6 +381,7 @@ function addChip(label, value) {
 addChip("All", "");
 GENRES.forEach(g => addChip(g, g));
 
+/* Details dialog */
 function openDetails(m) {
   dlg.replaceChildren();
   const hero = document.createElement("div");
@@ -289,6 +408,11 @@ function openDetails(m) {
   const meta = document.createElement("p"); meta.className = "meta";
   meta.textContent = [m.format, m.seasonYear, m.episodes ? m.episodes + " episodes" : null,
     m.averageScore ? "Score " + (m.averageScore / 10).toFixed(1) : null].filter(Boolean).join(" · ");
+  const sv = document.createElement("button");
+  sv.className = "btn solid"; sv.type = "button";
+  const upd = () => { sv.textContent = isSaved(m.id) ? "✓ Saved to My List" : "♡ Save to My List"; };
+  upd();
+  sv.addEventListener("click", () => { toggleSave(m); upd(); });
   const tags = document.createElement("div"); tags.className = "tags";
   m.genres.forEach(g => { const s = document.createElement("span"); s.textContent = g; tags.append(s); });
   const desc = document.createElement("p"); desc.className = "desc";
@@ -304,14 +428,19 @@ function openDetails(m) {
       box.append(a);
     });
   } else { box.className = "note"; box.textContent = "No official streaming link is listed for this title yet."; }
-  info.append(h, meta, tags, desc, wh, box);
+  const sh = document.createElement("h3"); sh.textContent = "Similar anime";
+  const rail = document.createElement("div"); rail.className = "rail";
+  info.append(h, meta, sv, tags, desc, wh, box, sh, rail);
   dlg.append(hero, info);
-  dlg.showModal();
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  loadSimilar(m.id, rail);
 }
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-dlg.addEventListener("close", () => dlg.replaceChildren());
+dlg.addEventListener("close", () => { dlg.replaceChildren(); if (state.view === "mylist") renderMyList(); });
 
-setView("home");
+const start = location.hash.slice(1);
+setView(["home","platforms","top","search","mylist"].includes(start) ? start : "home");
 </script>
 </body>
 </html>
