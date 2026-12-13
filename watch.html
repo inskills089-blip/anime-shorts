@@ -1,39 +1,202 @@
 
-window.ANIME_PROVIDERS = window.ANIME_PROVIDERS || {};
+<section id="zom100" class="zom-section">
+  <h2>ZOM 100</h2>
+  <p>BUCKET LIST OF THE DEAD</p>
 
-// Zom 100 – Season 1
-// Add only video URLs approved for embedding.
-window.ANIME_PROVIDERS["159831"] = {
-  1: "https://www.youtube.com/embed/VIDEO_ID_1",
-  2: "https://www.youtube.com/embed/VIDEO_ID_2",
-  3: "https://www.youtube.com/embed/VIDEO_ID_3",
-  4: "https://www.youtube.com/embed/VIDEO_ID_4",
-  5: "https://www.youtube.com/embed/VIDEO_ID_5",
-  6: "https://www.youtube.com/embed/VIDEO_ID_6",
-  7: "https://www.youtube.com/embed/VIDEO_ID_7",
-  8: "https://www.youtube.com/embed/VIDEO_ID_8",
-  9: "https://www.youtube.com/embed/VIDEO_ID_9",
-  10: "https://www.youtube.com/embed/VIDEO_ID_10",
-  11: "https://www.youtube.com/embed/VIDEO_ID_11",
-  12: "https://www.youtube.com/embed/VIDEO_ID_12"
-};
-/* Compact in-page video player */
-.player-modal {
-  width: min(560px, 100%);
-  padding: 18px;
-  max-height: 82vh;
+  <div class="zom-cover">
+    <img src="zom100-poster.jpg"
+         alt="Zom 100 Season 1">
+    <button onclick="zomOpen()">
+      WATCH SEASON 1 ▶
+    </button>
+  </div>
+
+  <div id="zomSeason" hidden>
+    <h2>Season 1 – Episodes</h2>
+    <div class="zom-player">
+      <button onclick="zomMove(-1)">❮</button>
+      <div class="zom-screen">
+        <div id="zomNumber">Episode 1</div>
+        <div id="zomVideo">
+          Select an episode to watch
+        </div>
+      </div>
+      <button onclick="zomMove(1)">❯</button>
+    </div>
+
+    <h3 id="zomTitle">Episode 1</h3>
+    <p id="zomInfo">Season 1 • Episode 1</p>
+
+    <button class="zom-watch"
+            onclick="zomWatch()">
+      WATCH NOW ▶
+    </button>
+
+    <h3>All Episodes</h3>
+    <div id="zomList"></div>
+  </div>
+</section>
+
+<style>
+.zom-section {
+  background:#100719;
+  color:white;
+  padding:18px;
+  border-radius:18px;
+  margin:20px 0;
+  font-family:Arial,sans-serif;
+}
+.zom-section h2 {color:#ff35b2}
+.zom-cover {
+  position:relative;
+  border-radius:15px;
+  overflow:hidden;
+}
+.zom-cover img {
+  width:100%;
+  display:block;
+}
+.zom-cover button {
+  position:absolute;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#ed159f;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:10px;
+  font-weight:bold;
+}
+.zom-player {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.zom-player > button {
+  background:#e91e9d;
+  color:white;
+  border:0;
+  border-radius:50%;
+  width:42px;
+  height:42px;
+  font-size:20px;
+}
+.zom-screen {
+  flex:1;
+  min-width:0;
+  min-height:160px;
+  background:#08040d;
+  border:1px solid #71305e;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  padding:15px;
+  text-align:center;
+}
+#zomNumber {color:#ff54c1;font-weight:bold}
+#zomList {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+.zom-ep {
+  background:#291432;
+  color:white;
+  border:1px solid #67305f;
+  border-radius:9px;
+  padding:13px 3px;
+}
+.zom-ep.active {
+  border:2px solid #ff35b2;
+  background:#54204d;
+}
+.zom-watch {
+  width:100%;
+  background:linear-gradient(90deg,#ed159f,#9e35ed);
+  color:white;
+  padding:15px;
+  border:0;
+  border-radius:10px;
+  font-weight:bold;
+  margin:12px 0;
+}
+</style>
+
+<script>
+const zomEpisodes = Array.from(
+  {length:12},
+  (_,i) => ({
+    number:i+1,
+    title:"Episode "+(i+1),
+    embed:""
+  })
+);
+
+let zomCurrent = 0;
+
+function zomOpen() {
+  document.getElementById("zomSeason").hidden = false;
+  document.getElementById("zomSeason")
+    .scrollIntoView({behavior:"smooth"});
+  zomSelect(0);
 }
 
-.player-frame {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  margin-top: 10px;
-  overflow: hidden;
-  border-radius: 10px;
+function zomSelect(index) {
+  zomCurrent = Math.max(
+    0, Math.min(11,index)
+  );
+
+  const ep = zomEpisodes[zomCurrent];
+
+  document.getElementById("zomNumber").textContent =
+    ep.title;
+  document.getElementById("zomTitle").textContent =
+    ep.title;
+  document.getElementById("zomInfo").textContent =
+    "Season 1 • Episode " + ep.number;
+
+  document.getElementById("zomVideo").textContent =
+    "Episode " + ep.number +
+    " ka authorized video source abhi add nahi hua.";
+
+  document.querySelectorAll(".zom-ep")
+    .forEach((b,i) => {
+      b.classList.toggle("active",i===zomCurrent);
+    });
 }
 
-.player-frame iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
+function zomMove(direction) {
+  zomSelect((zomCurrent+direction+12)%12);
 }
+
+function zomWatch() {
+  const ep = zomEpisodes[zomCurrent];
+
+  if (!ep.embed) {
+    alert("Is episode ka authorized video URL abhi add nahi hua.");
+    return;
+  }
+
+  const frame = document.createElement("iframe");
+  frame.src = ep.embed;
+  frame.allowFullscreen = true;
+  frame.allow = "autoplay; encrypted-media; picture-in-picture";
+  frame.style.cssText =
+    "width:100%;aspect-ratio:16/9;border:0";
+
+  const box = document.getElementById("zomVideo");
+  box.textContent = "";
+  box.appendChild(frame);
+}
+
+const list = document.getElementById("zomList");
+
+zomEpisodes.forEach((ep,i) => {
+  const b = document.createElement("button");
+  b.className = "zom-ep";
+  b.textContent = "Episode "+ep.number;
+  b.onclick = () => zomSelect(i);
+  list.appendChild(b);
+});
+</script>
