@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' https: data: blob:; connect-src https://graphql.anilist.co https://*.goatcounter.com; frame-src https://www.youtube.com; media-src 'self' blob:; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ainxsi man - Discover anime</title>
+<meta name="description" content="Trending and top rated anime, airing schedule, trailers and official places to watch.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ainxsi man">
+<meta property="og:title" content="ainxsi man - Discover anime">
+<meta property="og:description" content="Trending and top rated anime, airing schedule, trailers and official places to watch.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">ainxsi <b>man</b></div>
+    <input id="q" type="search" placeholder="Search anime…" aria-label="Search anime">
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript><p class="note">Please turn on JavaScript to use this site.</p></noscript>
+  <h1 id="title">Trending now</h1>
+  <div class="tools" id="tools" hidden>
+    <button class="ibtn" id="sbtn" type="button" aria-label="Search">🔍</button>
+    <select id="yr" aria-label="Choose year"></select>
+    <button class="btn" id="back" type="button">← Platforms</button>
+    <a class="btn solid" id="open" target="_blank" rel="noopener noreferrer">Open website ↗</a>
+  </div>
+  <div id="tiles" hidden></div>
+  <div id="watchBox" hidden></div>
+  <section id="profile" hidden>
+    <div class="pf">
+      <img id="avatar" alt="Profile photo">
+      <div class="pfi">
+        <input id="pname" placeholder="Your name" maxlength="24" aria-label="Your name">
+        <div class="av" id="avs"></div>
+        <label class="btn" for="photo">Upload photo</label>
+        <input id="photo" type="file" accept="image/*" hidden>
+      </div>
+    </div>
+  </section>
+  <h1 id="savedTitle" hidden></h1>
+  <p id="status" role="status"></p>
+  <button class="btn" id="retry" type="button" hidden>Try again</button>
+  <div id="sched" hidden></div>
+  <div id="grid"></div>
+  <section id="simWrap" hidden>
+    <h1 id="simTitle"></h1>
+    <div class="rail" id="simBox"></div>
+  </section>
+  <button id="more" type="button" hidden>Load more</button>
+  <footer class="foot" id="foot" hidden>
+    <p>Anime data from AniList. This site does not host episodes.<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="copyright.html">Copyright</a> · <a href="contact.html">Contact</a></p>
+  </footer>
+</main>
+
+<nav id="nav" aria-label="Main">
+  <button data-v="home"><span>🏠</span>Home</button>
+  <button data-v="platforms"><span>📺</span>Platforms</button>
+  <button data-v="top"><span>⭐</span>Top</button>
+  <button data-v="watch"><span>▶️</span>Watch</button>
+  <button data-v="search"><span>🔍</span>Search</button>
+  <button data-v="profile"><span>👤</span>Profile</button>
+</nav>
+
+<dialog id="dlg" aria-label="Anime details"></dialog>
+<dialog id="vdlg" aria-label="Video player"></dialog>
+
+<script src="config.js?v=1" defer></script>
+<script src="lib.js?v=1" defer></script>
+<script src="watch.js?v=1" defer></script>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>
