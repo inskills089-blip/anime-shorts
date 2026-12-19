@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://inskills089-blip.github.io/anime-shorts/sitemap.xml
